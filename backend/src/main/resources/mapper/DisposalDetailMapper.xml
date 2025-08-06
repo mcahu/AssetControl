@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.DisposalDetailMapper">
+    
+    <resultMap type="DisposalDetail" id="DisposalDetailResult">
+        <result property="id"    column="id"    />
+        <result property="disposalId"    column="disposal_id"    />
+        <result property="assetId"    column="asset_id"    />
+        <result property="pic"    column="pic"    />
+        <result property="name"    column="name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="model"    column="model"    />
+        <result property="reason"    column="reason"    />
+        <result property="remark"    column="remark"    />
+        <result property="materialId"    column="material_id"    />
+        <result property="quantity"    column="quantity"    />
+    </resultMap>
+
+    <sql id="selectDisposalDetailVo">
+        select id, disposal_id, asset_id, pic, name, category_id, asset_code, serial_number, model, reason, remark, material_id, quantity from disposal_detail
+    </sql>
+
+    <select id="selectDisposalDetailList" parameterType="DisposalDetail" resultMap="DisposalDetailResult">
+        <include refid="selectDisposalDetailVo"/>
+        <where>  
+            <if test="disposalId != null "> and disposal_id = #{disposalId}</if>
+            <if test="assetId != null "> and asset_id = #{assetId}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="assetCode != null  and assetCode != ''"> and asset_code = #{assetCode}</if>
+            <if test="serialNumber != null  and serialNumber != ''"> and serial_number = #{serialNumber}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
+            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
+            <if test="materialId != null "> and material_id = #{materialId}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+        </where>
+    </select>
+    
+    <select id="selectDisposalDetailById" parameterType="Long" resultMap="DisposalDetailResult">
+        <include refid="selectDisposalDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDisposalDetail" parameterType="DisposalDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into disposal_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="disposalId != null">disposal_id,</if>
+            <if test="assetId != null">asset_id,</if>
+            <if test="pic != null">pic,</if>
+            <if test="name != null">name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="assetCode != null">asset_code,</if>
+            <if test="serialNumber != null">serial_number,</if>
+            <if test="model != null">model,</if>
+            <if test="reason != null">reason,</if>
+            <if test="remark != null">remark,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="quantity != null">quantity,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="disposalId != null">#{disposalId},</if>
+            <if test="assetId != null">#{assetId},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="name != null">#{name},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="assetCode != null">#{assetCode},</if>
+            <if test="serialNumber != null">#{serialNumber},</if>
+            <if test="model != null">#{model},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="quantity != null">#{quantity},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDisposalDetail" parameterType="DisposalDetail">
+        update disposal_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="disposalId != null">disposal_id = #{disposalId},</if>
+            <if test="assetId != null">asset_id = #{assetId},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="assetCode != null">asset_code = #{assetCode},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDisposalDetailById" parameterType="Long">
+        delete from disposal_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteDisposalDetailByIds" parameterType="String">
+        delete from disposal_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

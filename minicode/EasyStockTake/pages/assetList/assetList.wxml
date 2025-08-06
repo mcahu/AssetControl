@@ -1,0 +1,50 @@
+<!--pages/assetList/assetList.wxml-->
+
+<!-- 搜索 -->
+<van-search
+  model:value="{{ name }}"
+  placeholder="请输入关键词搜索"
+  clearable
+  bind:search="onSearch"
+>
+</van-search>
+<!-- tab -->
+<van-tabs active="{{ active }}" bind:click="onTabClick" animated>
+  <van-tab title="全部资产" name="1">
+  <scroll-view 
+    scroll-y
+    class="scroll-y"
+    lower-threshold="100rpx"
+    bindscrolltolower="getMoreData"
+    enable-back-to-top
+    >
+    <asset-info assetList="{{assetAllList}}"></asset-info>
+
+  </scroll-view>
+
+  </van-tab>
+  <van-tab title="使用中" name="2">
+    <scroll-view 
+      scroll-y
+      class="scroll-y"
+      lower-threshold="100rpx"
+      bindscrolltolower="getMoreData"
+      enable-back-to-top
+    >
+      <asset-info assetList="{{assetAllList}}"></asset-info>
+    </scroll-view>
+  </van-tab>
+  <van-tab title="维修中" name="3">
+    <scroll-view 
+      scroll-y
+      class="scroll-y"
+      lower-threshold="100rpx"
+      bindscrolltolower="getMoreData"
+      enable-back-to-top
+    >
+      <asset-info assetList="{{assetAllList}}"></asset-info>
+    </scroll-view>
+  </van-tab>
+</van-tabs>
+
+

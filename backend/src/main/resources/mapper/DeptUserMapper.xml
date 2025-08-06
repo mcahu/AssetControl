@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.DeptUserMapper">
+    
+    <resultMap type="DeptUser" id="DeptUserResult">
+        <result property="id"    column="id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="isLeader"    column="is_leader"    />
+        <result property="position"    column="position"    />
+        <result property="entryDate"    column="entry_date"    />
+        <result property="leaveDate"    column="leave_date"    />
+    </resultMap>
+
+    <sql id="selectDeptUserVo">
+        select id, dept_id, user_id, is_leader, position, entry_date, leave_date from dept_users
+    </sql>
+
+    <select id="selectDeptUserList" parameterType="DeptUser" resultMap="DeptUserResult">
+        <include refid="selectDeptUserVo"/>
+        <where>  
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="isLeader != null "> and is_leader = #{isLeader}</if>
+            <if test="position != null  and position != ''"> and position = #{position}</if>
+            <if test="entryDate != null "> and entry_date = #{entryDate}</if>
+            <if test="leaveDate != null "> and leave_date = #{leaveDate}</if>
+        </where>
+    </select>
+    
+    <select id="selectDeptUserById" parameterType="Long" resultMap="DeptUserResult">
+        <include refid="selectDeptUserVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDeptUser" parameterType="DeptUser" useGeneratedKeys="true" keyProperty="id">
+        insert into dept_users
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">dept_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="isLeader != null">is_leader,</if>
+            <if test="position != null">position,</if>
+            <if test="entryDate != null">entry_date,</if>
+            <if test="leaveDate != null">leave_date,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">#{deptId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="isLeader != null">#{isLeader},</if>
+            <if test="position != null">#{position},</if>
+            <if test="entryDate != null">#{entryDate},</if>
+            <if test="leaveDate != null">#{leaveDate},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDeptUser" parameterType="DeptUser">
+        update dept_users
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="isLeader != null">is_leader = #{isLeader},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="entryDate != null">entry_date = #{entryDate},</if>
+            <if test="leaveDate != null">leave_date = #{leaveDate},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDeptUserById" parameterType="Long">
+        delete from dept_users where id = #{id}
+    </delete>
+    <delete id="deleteDeptUserByDeptId" parameterType="Long">
+        delete from dept_users where dept_id = #{deptId}
+    </delete>
+    <delete id="deleteDeptUserByUserId" parameterType="Long">
+        delete from dept_users where user_id = #{userId}
+    </delete>
+
+    <delete id="deleteDeptUserByIds" parameterType="String">
+        delete from dept_users where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,123 @@
+<view>
+  <van-tabs active="{{ active }}" bind:change="onChange" class="my" animated="{{false}}">
+    <van-tab title="我的审批" class="firstProcess">      
+      <view class="myProess" >
+        <view class="item {{isActive?'active':''}}" bind:tap="myProess" data-info="待审批">待审批</view>
+        <view class="item {{!isActive?'active':''}}" bind:tap="myProess" data-info="已处理">已处理</view>
+      </view>
+    </van-tab>
+    <van-tab title="我的申请"></van-tab>
+  </van-tabs>
+  <!--搜索-->
+  <view class="search-box">
+    <view class="search-item" ><!--申请类型-->
+      <van-dropdown-menu active-color="#00b9b8">
+        <van-dropdown-item value="{{ searchParams.processType }}" 
+        options="{{processTypes }}"   bind:change="onSwitch1Change" />
+      </van-dropdown-menu>
+    </view>
+    <view class="search-item"><!--审批状态-->
+      <van-dropdown-menu active-color="#00b9b8" >
+        <van-dropdown-item value="{{ searchParams.status }}" 
+        options="{{processStatuses }}"  bind:change="onSwitch2Change"/>
+      </van-dropdown-menu>
+    </view>   
+    <view class="search-item2" >
+      <van-search value="{{ value }}"
+       placeholder="搜索" 
+       bind:search="onSearchByStartName" 
+       
+       placeholder-style="color: #000; font-size: 26rpx;" 
+       bind:change="onChangeByStartName"/>      
+    </view> 
+  </view>  
+
+  <!--列表展示数据-->
+  <view class="container">
+    <view wx:if="{{list==null}}" class="noData">
+      <van-empty description="暂无数据" />
+    </view>
+    <block wx:for="{{list}}" wx:key="index">
+      <view class="card" catch:tap="toDetail"  mark:approve="{{item}}">
+        <view class="card-title">{{item.startUserName+' 提交的 '+item.processType}}
+        <text class="caozuo" catch:tap="toApprove" mark:id="{{item.id}}" wx:if="{{item.status==1 && active==0 && isActive}}">审批</text>
+        <text class="caozuo" catch:tap="toRevoke"  mark:id="{{item.id}}" wx:if="{{item.status==1 && active==1}}">撤回</text>
+        </view>
+        <van-cell-group >
+          <block>
+            <van-cell title="单据类型"  title-width="150rpx" value="{{item.processType}}" label-align="left" />
+            <van-cell title="单据编号" title-width="150rpx" value="{{item.code}}" label-align="left" />
+            <van-cell title="当前节点" title-width="150rpx" value="{{item.description}}" label-align="left" />
+            <van-cell title="审批状态" title-width="150rpx"  label-align="left" >
+              <text wx:if="{{item.status==1}}">审批中</text>
+              <text wx:if="{{item.status==2}}">已通过</text>
+              <text wx:if="{{item.status==3}}">已撤回</text>
+              <text wx:if="{{item.status==-1}}">已驳回</text>
+            </van-cell>
+            <van-cell title="发起时间" title-width="150rpx" value="{{item.createTime}}" label-align="left" />
+          </block>
+        </van-cell-group>
+      </view>
+    </block>
+  </view> 
+    <!--审批话框-->
+    <van-dialog
+      use-slot
+      title="申请审批"
+      show="{{ showApprove }}"
+      show-cancel-button
+      confirm-button-open-type="doApprove"
+      bind:cancel="onCloseByApprove"
+      bind:confirm="doApprove"
+      class="my-approve-dialog"
+    >
+    <!-- 审批状态：单选按钮组 -->
+    <van-radio-group model:value="{{ processData.result }}" bind:change="onClick">
+      <van-cell-group>
+        <van-cell title="审批状态">
+          <van-radio slot="right-icon" name="1" checked-color="#00b9b8" >通过</van-radio>
+          <van-radio slot="right-icon" name="0" checked-color="#00b9b8" >驳回</van-radio>
+        </van-cell>    
+      </van-cell-group>
+    </van-radio-group>
+  <!-- 审批意见：文本域 -->
+  <van-field
+    label="审批意见"
+    type="textarea"
+    model:value="{{ processData.description }}"
+    placeholder="请输入审批意见"
+    bind:input="onOpinionInput"
+    placeholder-style="font-size: 26rpx;"
+  />
+  </van-dialog>
+
+
+  <!--撤销确认对话框-->
+  <van-dialog
+    use-slot
+    title="您确定撤回该条申请吗？"
+    show="{{ showRevoke }}"
+    show-cancel-button
+    confirm-button-open-type="doRevoke"
+    bind:cancel="onCloseByRevoke"
+    bind:confirm="doRevoke"
+    class="my-revoke-dialog"
+  >
+</van-dialog>
+
+<!-- 加载状态提示 -->
+<view class="loading-container" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+</view>
+
+  <!-- 没有更多数据提示： !loading && !hasMore-->
+  <view class="no-more-container" wx:if="{{ false }}">
+    <text class="no-more-text">没有更多数据了</text>
+  </view>
+
+  <!-- 加载失败提示 -->
+  <view class="error-container" wx:if="{{error}}">
+    <text class="error-text">加载失败，点击重试</text>
+    <view class="error-btn" bindtap="retry">重试</view>
+  </view>
+</view>

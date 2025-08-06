@@ -1,0 +1,35 @@
+<!--pages/my/my.wxml-->
+<view class="info-box" style="padding-top: {{statusBarHeight}}px">
+  <view class="username">{{username}}</view>
+  <view class="deptname">{{deptname}}</view>
+</view>
+
+<!-- tablist -->
+<navigator class="tab-box top" url="/pages/aboutAsset/aboutAsset">
+  <view class="about-box">
+    <view class="about iconfont icon-weixiujilu"></view>
+  </view>
+  <view  class="title">关于资产智控</view>
+  <view class="arrow iconfont icon-youjiantou"></view>
+</navigator>
+
+<view class="tab-box" bindtap="makePhone">
+  <view class="about-box">
+    <view class="about iconfont icon-custom-service"></view>
+  </view>
+  <view class="title">帮助与反馈</view>
+  <view style="color: rgb(185, 181, 175);">400-123-456</view>
+  <view class="arrow iconfont icon-youjiantou"></view>
+</view>
+
+<view bind:tap="logout" class="logout-box">退出登录</view>
+<van-dialog id="van-dialog" />
+
+
+
+
+<!-- 小程序集中状态管理 -->
+<!-- <button bind:tap="update">点我</button>
+<view>{{num1}}</view>
+<view>{{num2}}</view>
+<view class="sum">{{sum}}</view> -->

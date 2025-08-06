@@ -1,0 +1,45 @@
+<view class="container">
+  <view class="asset-list">
+    <view wx:for="{{checkAssetList}}" wx:key="id" class="asset-card" data-id="{{item.id}}" bindtap="onClickDetail">
+      <view class="asset-header">
+        <text class="status {{item.isConfirmed == 1 ? 'status-completed' : 'status-pending'}}">{{item.name}}</text>
+        <text class="admin">{{item.isConfirmed == 1 ? '已完成' : '未完成'}}</text>
+      </view>
+      <view class="asset-content">
+        <view class="asset-item">
+          <text class="label">盘点时间</text>
+          <text class="value">{{item.startTime}} 至 {{item.endTime}}</text>
+        </view>
+        <view class="asset-item">
+          <text class="label">负责人</text>
+          <text class="value">{{item.taskName}}</text>
+        </view>
+       
+      </view>
+      <view class="asset-footer">
+        <text class="detail-btn">查看详情 →</text>
+      </view>
+    </view>
+    <view wx:if="{{checkAssetList.length == 0}}" class="empty-state">
+      <text>暂无资产盘点记录</text>
+    </view>
+  </view>
+</view>
+<van-dialog id="van-dialog" />
+  <van-dialog
+    use-slot
+    title="标题"
+    show="{{ show }}"
+    show-cancel-button
+    bind:close="onClose"
+  >
+    <van-field
+      model:value="{{ discrepancyNote }}"
+      type="textarea"
+      clearable
+      label="报修描述"
+      maxlength="{{500}}"
+      show-word-limit
+      placeholder="请输入报修描述"
+    />
+  </van-dialog> 

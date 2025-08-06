@@ -1,0 +1,178 @@
+
+<van-cell-group>
+  <van-field
+    value="{{ username }}"
+    label="申请人"
+    disabled
+    bindtap="applyTap"
+  />
+  <van-field
+    value="{{ deptName }}"
+    label="申请部门"
+    disabled
+    right-icon="arrow"
+    bindtap="showDeptPicker"
+    placeholder="请选择部门"
+  />
+  <van-field
+    value="{{ assignDate }}"
+    label="借用日期"
+    disabled
+    right-icon="arrow"
+    bindtap="showBorrowDatePicker"
+    placeholder="请选择借用日期"
+  />
+  <van-field
+    value="{{ expectedReturn }}"
+    label="归还日期"
+    disabled
+    right-icon="arrow"
+    bindtap="showReturnDatePicker"
+    placeholder="请选择归还日期"
+  />
+  <van-field
+    value="{{ borrowLocation }}"
+    label="借用后位置"
+    disabled
+    right-icon="arrow"
+    bindtap="showLocationCascader"
+    placeholder="请选择借用后位置"
+  />
+  <van-field
+    model:value="{{ usagePurpose }}"
+    type="textarea"
+    clearable
+    label="借用备注"
+    autosize
+    maxlength="{{100}}"
+    show-word-limit
+    placeholder="请输入借用备注"
+  />
+</van-cell-group>
+
+<!-- 选择资产 -->
+<view class="chooseAsset" bindtap="showAssetPopupList">
+  选择资产
+</view>
+
+<!-- 资产明细 -->
+<view wx:if="{{assets.length}}" class="asset-detail">
+  <view>资产明细</view>
+  <view class="checked">已选:</view>
+  <view class="checked-num">{{assets.length}}</view>
+</view>
+
+<!-- 已选的资产 -->
+<view wx:for="{{assets}}" wx:key="id" class="asset-card">
+  <view class="asset-header">
+    <!-- <van-checkbox name="{{item.id}}" data-asset="{{item}}"></van-checkbox> -->
+    <view class="status" wx:if="{{item.status == 0}}">空闲</view>
+    <view class="status" wx:if="{{item.status == 1}}">领用中</view>
+    <view class="status" wx:if="{{item.status == 2}}">借用中</view>
+    <view class="status" wx:if="{{item.status == 3}}">维修</view>
+    <view class="asset-code">资产编码 {{item.assetCode}}</view>
+    <view class="remove" bindtap="removeAsset" data-remove-id="{{item.id}}">移除</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">资产名称</view>
+    <view class="asset-name">{{item.name}}sdfsadf</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">资产分类</view>
+    <view class="asset-name">{{item.categoryName}}</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">资产序列号</view>
+    <view class="asset-name">{{item.serialNumber}}</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">资产型号</view>
+    <view class="asset-name">{{item.model}}</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">所属部门</view>
+    <view class="asset-name">{{item.deptName}}</view>
+  </view>
+  <view class="asset-box">
+    <view class="asset-title">所在位置</view>
+    <view class="asset-name">{{item.locationName}}</view>
+  </view>
+  <view class="asset-box img-box">
+    <text class="asset-title">资产照片</text>
+    <image src="{{item.pic}}" class="asset-image"></image>
+  </view>
+</view>
+
+
+<!-- 提交按钮 -->
+<view class="sub-btn">
+  <view class="btn" bindtap="submintBorrow">提交</view>
+</view>
+
+
+
+<!-- 部门 -->
+<van-action-sheet
+  show="{{ show }}"
+  actions="{{ deptActions }}"
+  bind:close="onClose"
+  bind:select="onSelect"
+/>
+
+<!-- 借用时间 -->
+<van-popup
+  show="{{ showBorrowPicker }}"
+  position="bottom"
+  custom-style="height: 50%;"
+>
+  <van-datetime-picker
+    type="date"
+    value="{{ currentBorrowDate }}"
+    min-date="{{ minDate }}"
+    bind:input="onBorrowChange"
+    bind:confirm="onBorrowConfirm"
+    bind:cancel="onBorrowCancel"
+  />
+</van-popup>
+
+<!-- 归还时间 -->
+<van-popup
+  show="{{ showReturnPicker }}"
+  min-date="{{ minDate }}"
+  position="bottom"
+  custom-style="height: 50%;"
+>
+  <van-datetime-picker
+    type="date"
+    value="{{ currentReturnDate }}"
+    min-date="{{ minDate }}"
+    bind:input="onReturnChange"
+    bind:confirm="onReturnConfirm"
+    bind:cancel="onReturnCancel"
+
+  />
+</van-popup>
+
+<!-- 借用后位置 -->
+<van-popup
+  show="{{ showLocationPicker }}"
+  position="bottom"
+  custom-style="height: 50%;"
+>
+  <view class="custom-confirm-btn" bindtap="onCustomConfirm">
+     确定
+  </view>
+  <van-cascader
+    value="{{ locationCascaderValue }}"
+    options="{{ locationOptions }}"
+    bind:change="onLocationChange"
+    closeable="{{false}}"
+    allow-parent-select="true"
+    active-id="{{ activeLocationId }}"
+  />
+  <!-- 自定义确认按钮 -->
+
+</van-popup>
+
+<!-- 资产弹窗 -->
+<choose-asset id="chooseAsset"  bind:assetChange="getCheckAsset" showAssetPopup="{{showAssetPopup}}" status="{{0}}" assetsIds="{{assetsIds}}"></choose-asset>

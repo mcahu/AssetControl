@@ -1,0 +1,43 @@
+<view class="materialCheck">
+  <!-- 新增的图表容器 -->
+  <van-collapse accordion class="checkGroup" value="{{ activeNames }}" bind:change="onChange">
+    <van-collapse-item name="{{warehouseName}}"  wx:for="{{checkGroups}}" wx:for-item="warehouseItem" wx:key="warehouseName" wx:for-index="warehouseName">
+      <view slot="title"><van-icon name="location" color="#00b9b8"/>{{warehouseName}}</view>
+      <view style="display: flex;justify-content: space-between;align-items: center;" wx:for="{{warehouseItem}}" wx:for-item="assetItem" wx:key="id" wx:for-index="assetIndex" >
+        <view style="width: 100%;font-size: 28rpx;color: #333;">
+        {{assetItem.name}}({{assetItem.quantity}})</view>
+        <van-field
+          type="number"
+          label="实际库存"
+          model:value="{{ assetItem.actualQuantity }}"
+          data-id="{{assetItem.materialId}}"
+          data-inventoryId="{{assetItem.inventoryId}}"
+          bind:change="handleUpNum"
+          title-width="70px"
+          custom-style="font-size:28rpx;color:#333;"
+        />
+      </view>
+    </van-collapse-item>
+  </van-collapse>
+  <view class="button-confirm" bind:tap="onSaveCheck" >完成盘点</view>
+</view>
+<van-empty wx:if="{{isEmpty}}" description="没有需要盘点的资产" />
+  
+  <!-- <van-dialog id="van-dialog" />
+  <van-dialog
+    use-slot
+    title="标题"
+    show="{{ show }}"
+    show-cancel-button
+    bind:close="onClose"
+  >
+    <van-field
+      model:value="{{ discrepancyNote }}"
+      type="textarea"
+      clearable
+      label="报修描述"
+      maxlength="{{500}}"
+      show-word-limit
+      placeholder="请输入报修描述"
+    />
+  </van-dialog> -->

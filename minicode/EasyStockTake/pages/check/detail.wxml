@@ -1,0 +1,48 @@
+<view class="assetCheck">
+
+  <!-- 资产列表 -->
+ <view class="checkGroup">
+  <van-collapse accordion  value="{{ activeNames }}" bind:change="onChange" wx:for="{{checkGroups}}" wx:key="locationName" wx:for-index="locationName">
+    <van-collapse-item name="{{categoryName}}" wx:for="{{item}}" wx:for-item="categoryItem" wx:key="categoryName" wx:for-index="categoryName">
+      <view class="title" slot="title">
+        <view>
+          <image src="/static/images/checkAll.png" catchtap="checkCategoryAll" data-location="{{locationName}}" data-category="{{categoryName}}" style="width: 48rpx;height: 48rpx;" />
+          {{categoryName}}({{categoryItem.length}})
+        </view>
+        <view>
+          <van-icon name="location" color="#00b9b8" /> {{locationName}}
+        </view>
+      </view>
+      <view class="asset-list" wx:for="{{categoryItem}}" wx:for-item="assetItem" wx:key="id" wx:for-index="assetIndex">
+        <van-checkbox value="{{ assetItem.checked }}" bind:change="onCheckChange" data-index="{{assetIndex}}" data-location-name="{{locationName}}" data-category-name="{{categoryName}}" class="checkbox">
+        </van-checkbox>
+        <view class="asset-card">
+          <view class="asset-header">
+            <view class="asset-info">
+              <view class="asset-name">资产名称: {{assetItem.name}}</view>
+              <view class="asset-code">资产编号: {{assetItem.assetCode}}</view>
+              <view class="asset-dept">所在部门: {{assetItem.deptName}}</view>
+              <view class="asset-dept" style="color: red;" wx:if="{{assetItem.difference!=0}}">差异数量: {{assetItem.difference}}</view>
+              <view class="asset-dept" style="color: red;"  wx:if="{{assetItem.discrepancyNote}}">差异说明: {{assetItem.discrepancyNote}}</view>
+            </view>
+            {{assetItem.checkId}}--{{assetItem.id}}--{{assetItem.inventoryCheckDetailId}}
+            <van-button wx:if="{{assetItem.isAbnormal}}" class="asset-status abnormal" type="default" size="mini" catchtap="onAbnormalClick" data-location="{{locationName}}" data-category="{{categoryName}}" data-index="{{assetIndex}}">
+              资产异常
+            </van-button>
+          </view>
+          <view class="asset-footer">
+            <van-button class="difference" type="primary" size="mini" catchtap="onAbnormalClick" data-checkId="{{assetItem.checkId}}" data-assetsId="{{assetItem.id}}" data-inventoryCheckDetailId="{{assetItem.inventoryCheckDetailId}}">差异说明</van-button>
+          </view>
+        </view>
+      </view>
+    </van-collapse-item>
+  </van-collapse>
+ </view>
+  <view bind:tap="onSaveCheck" class="saveCheck" type="primary">完成盘点</view>
+</view>
+
+<van-empty wx:if="{{isEmpty}}" description="没有需要盘点的资产" />
+<van-dialog use-slot title="异常说明" show="{{ show }}" show-cancel-button bind:close="onClose" bind:confirm="confirm">
+  <van-field model:value="{{ difference }}" type="number" clearable label="差异数量" minlenght="{{1}}" placeholder="请输入差异数量" />
+  <van-field model:value="{{ discrepancyNote }}" type="textarea" clearable label="异常说明" maxlength="{{500}}" show-word-limit placeholder="请输入异常说明" />
+</van-dialog>

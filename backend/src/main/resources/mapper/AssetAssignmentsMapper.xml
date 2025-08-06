@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.AssetAssignmentsMapper">
+
+    <resultMap type="AssetAssignments" id="AssetAssignmentsResult">
+        <result property="id" column="id"/>
+        <result property="assetsId" column="assets_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="locationId" column="location_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="assignDate" column="assign_date"/>
+        <result property="expectedReturn" column="expected_return"/>
+        <result property="actualReturn" column="actual_return"/>
+        <result property="usagePurpose" column="usage_purpose"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="isDeleted" column="is_deleted"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <resultMap type="AssetAssignmentVO" id="AssetAssignmentVOResultMap">
+        <result property="id" column="id"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="username" column="username"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="expectedReturn" column="expected_return"/>
+        <result property="locationName" column="location_name"/>
+        <result property="usagePurpose" column="usage_purpose"/>
+
+        <!-- 一对多映射 -->
+        <collection property="assets" ofType="AssetAssignmentDetailVO">
+            <result property="id" column="detail_id"/>
+            <result property="assignmentId" column="assignment_id"/>
+            <result property="assetsId" column="assets_id"/>
+            <result property="pic" column="pic"/>
+            <result property="name" column="name"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="assetCode" column="asset_code"/>
+            <result property="serialNumber" column="serial_number"/>
+            <result property="model" column="model"/>
+            <result property="locationName" column="location_name"/>
+        </collection>
+    </resultMap>
+    <sql id="selectAssetAssignmentsVo">
+        select id,
+               assets_id,
+               user_id,
+               location_id,
+               dept_id,
+               use_status,
+               assign_date,
+               expected_return,
+               actual_return,
+               usage_purpose,
+               operator_id,
+               is_deleted,
+               create_time,
+               update_time
+        from asset_assignments
+    </sql>
+    <sql id="findAllAssetAssignmentsVo">
+        select assment.id                                            as id,
+               use_status,
+               DATE_FORMAT(assment.create_time, '%Y-%m-%d %H:%i:%s') as createTime,
+               users.username,
+               departments.dept_name,
+               location.location_name,
+               usage_purpose,
+               DATE_FORMAT(assment.expected_return, '%Y-%m-%d')      as expectedReturn
+        from asset_assignments assment
+                 inner join users on assment.user_id = users.id
+                 inner join location on assment.location_id = location.id
+                 inner join departments on assment.dept_id = departments.id
+    </sql>
+    <sql id="findAllAssetAssignmentsVoWithoutUser">
+        select assment.id                                            as id,
+               use_status,
+               DATE_FORMAT(assment.create_time, '%Y-%m-%d %H:%i:%s') as createTime,
+               departments.dept_name,
+               location.location_name,
+               usage_purpose,
+               DATE_FORMAT(assment.expected_return, '%Y-%m-%d')      as expectedReturn
+        from asset_assignments assment
+                 inner join location on assment.location_id = location.id
+                 inner join departments on assment.dept_id = departments.id
+    </sql>
+    <sql id="findAllAssetAssignmentsDetailVo">
+        select assment.id,
+               assment.use_status,
+               DATE_FORMAT(assment.create_time, '%Y-%m-%d %H:%i:%s') AS create_time,
+               users.username,
+               departments.dept_name,
+               assment.expected_return,
+               location.location_name,
+               assment.usage_purpose,
+               -- 明细字段
+               detail.id                                             AS detail_id,
+               detail.assignment_id,
+               detail.assets_id,
+               detail.pic,
+               detail.name,
+               asset_categories.name                                 AS category_name,
+               detail.asset_code,
+               detail.serial_number,
+               detail.model,
+               location.location_name
+        from asset_assignments assment
+                 inner join users on assment.user_id = users.id
+                 inner join location on assment.location_id = location.id
+                 inner join departments on assment.dept_id = departments.id
+                 inner join asset_assignments_detail detail on assment.id = detail.assignment_id
+                 inner join asset_categories on asset_categories.id = detail.category_id
+    </sql>
+    <sql id="findAllAssetAssignmentsDetailVo1">
+        select assment.id,
+               (SELECT username FROM users where id=assment.user_id) username,
+               assment.use_status,
+               DATE_FORMAT(assment.create_time, '%Y-%m-%d %H:%i:%s') AS create_time,
+               departments.dept_name,
+               assment.expected_return,
+               location.location_name,
+               assment.usage_purpose,
+               -- 明细字段
+               detail.id                                             AS detail_id,
+               detail.assignment_id,
+               detail.assets_id,
+               detail.pic,
+               detail.name,
+               asset_categories.name                                 AS category_name,
+               detail.asset_code,
+               detail.serial_number,
+               detail.model,
+               location.location_name
+        from asset_assignments assment
+                 inner join location on assment.location_id = location.id
+                 inner join departments on assment.dept_id = departments.id
+                 inner join asset_assignments_detail detail on assment.id = detail.assignment_id
+                 inner join asset_categories on asset_categories.id = detail.category_id
+    </sql>
+    <select id="selectAssetAssignmentsList" parameterType="AssetAssignments" resultType="Map">
+
+        <choose>
+            <when test="useStatus != null">
+                <include refid="findAllAssetAssignmentsVoWithoutUser"/>
+                <where>
+                    <if test="id != null">and assment.id = #{id}</if>
+                    <if test="useStatus != null">and use_status = #{useStatus}</if>
+                    <if test="1 == 1">and type = 0</if>
+                </where>
+            </when>
+            <otherwise>
+                <include refid="findAllAssetAssignmentsVo"/>
+                <where>
+                    <if test="id != null">and assment.id = #{id}</if>
+                    <if test="useStatus != null">and use_status = #{useStatus}</if>
+                    <if test="1 == 1">and type = 0</if>
+                </where>
+            </otherwise>
+        </choose>
+        order by assment.create_time desc
+    </select>
+
+    <select id="selectAssetAssignmentsById" parameterType="Long" resultMap="AssetAssignmentsResult">
+        <include refid="selectAssetAssignmentsVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertAssetAssignments" parameterType="AssetAssignments" useGeneratedKeys="true" keyProperty="id">
+        insert into asset_assignments
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="assetsId != null">assets_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="locationId !=null">location_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="useStatus != null">use_status,</if>
+            <if test="assignDate != null">assign_date,</if>
+            <if test="expectedReturn != null">expected_return,</if>
+            <if test="actualReturn != null">actual_return,</if>
+            <if test="usagePurpose != null">usage_purpose,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="type != null">type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="assetsId != null">#{assetsId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="locationId !=null">#{locationId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="useStatus != null">#{useStatus},</if>
+            <if test="assignDate != null">#{assignDate},</if>
+            <if test="expectedReturn != null">#{expectedReturn},</if>
+            <if test="actualReturn != null">#{actualReturn},</if>
+            <if test="usagePurpose != null">#{usagePurpose},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="type != null">#{type},</if>
+        </trim>
+    </insert>
+
+    <update id="updateAssetAssignments" parameterType="AssetAssignments">
+        update asset_assignments
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="assetsId != null">assets_id = #{assetsId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="locationId != null">location_id = #{locationId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="useStatus != null">use_status = #{useStatus},</if>
+            <if test="assignDate != null">assign_date = #{assignDate},</if>
+            <if test="expectedReturn != null">expected_return = #{expectedReturn},</if>
+            <if test="actualReturn != null">actual_return = #{actualReturn},</if>
+            <if test="usagePurpose != null">usage_purpose = #{usagePurpose},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAssetAssignmentsById" parameterType="Long">
+        delete
+        from asset_assignments
+        where id = #{id}
+    </delete>
+
+    <update id="deleteAssetAssignmentsByIds" parameterType="String">
+        update asset_assignments set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectDetail" parameterType="String" resultMap="AssetAssignmentVOResultMap">
+        <include refid="findAllAssetAssignmentsDetailVo"/>
+        where assment.id = #{id}
+    </select>
+    <select id="selectDetailAll" parameterType="String" resultMap="AssetAssignmentVOResultMap">
+        <include refid="findAllAssetAssignmentsDetailVo1"/>
+        where assment.id = #{id}
+    </select>
+
+    <!-- 耗材列表入库  -->
+    <select id="selectMaterialBorrowList" resultType="Map">
+        SELECT aa.id,aa.use_status useStatus,aa.usage_purpose usagePurpose,
+        wi.`name` locationName,u1.username,u2.username operatorName,
+        DATE_FORMAT(aa.assign_date, '%Y-%m-%d') createTime,d.dept_name deptName
+        FROM asset_assignments aa
+        LEFT JOIN warehouse_information wi ON wi.id=aa.location_id
+        LEFT JOIN users u1 ON u1.id=aa.user_id
+        LEFT JOIN users u2 ON u2.id=aa.operator_id
+        LEFT JOIN departments d ON d.id=aa.dept_id
+        <trim prefix="where" suffixOverrides="and">
+            <if test="userId!=null">
+                aa.user_id=#{userId} and
+            </if>
+            <if test="1==1">
+                aa.type=1
+            </if>
+        </trim>
+        order by aa.assign_date desc
+    </select>
+    <!-- 耗材列表入库  -->
+    <select id="selectMaterialBorrowListByWechat" resultType="Map">
+        SELECT aa.id,aa.use_status useStatus,aa.usage_purpose usagePurpose,
+        wi.`name` locationName,u1.username,u2.username operatorName,
+        DATE_FORMAT(aa.assign_date, '%Y-%m-%d') createTime,d.dept_name deptName,m.name materialName,m.specification
+        materialSpecification,aad.material_num materialNum,m.unit materialUnit,m.code materialCode
+        FROM asset_assignments aa
+        LEFT JOIN asset_assignments_detail aad ON aad.assignment_id=aa.id
+        LEFT JOIN material m ON m.material_id=aad.material_id
+        LEFT JOIN warehouse_information wi ON wi.id=aa.location_id
+        LEFT JOIN users u1 ON u1.id=aa.user_id
+        LEFT JOIN users u2 ON u2.id=aa.operator_id
+        LEFT JOIN departments d ON d.id=aa.dept_id
+        <trim prefix="where" suffixOverrides="and">
+            <if test="userId!=null">
+                aa.user_id=#{userId} and
+            </if>
+            <if test="materialName!=null and materialName!=''">
+                aad.name like concat('%',#{materialName},'%') and
+            </if>
+            <if test="assignTime!=null and assignTime!=''">
+                aa.assign_date like concat('%',#{assignTime},'%') and
+            </if>
+            <if test="1==1">
+                aa.type=1
+            </if>
+        </trim>
+    </select>
+
+    <select id="selectDetailByMaterial" resultMap="MaterialBorrowResultMap">
+        SELECT aa.id,aa.use_status useStatus,aa.usage_purpose usagePurpose,
+        wi.`name` locationName,u1.username,u2.username operatorName,
+        DATE_FORMAT(aa.assign_date, '%Y-%m-%d') createTime,d.dept_name deptName
+        FROM asset_assignments aa
+        LEFT JOIN warehouse_information wi ON wi.id=aa.location_id
+        LEFT JOIN users u1 ON u1.id=aa.user_id
+        LEFT JOIN users u2 ON u2.id=aa.operator_id
+        LEFT JOIN departments d ON d.id=aa.dept_id
+        <where>
+            <if test="id!=null">
+                aa.id=#{id}
+            </if>
+            <if test="type!=null">
+                and aa.type=#{type}
+            </if>
+        </where>
+    </select>
+    <resultMap type="AssetAssignmentVO" id="MaterialBorrowResultMap">
+        <result property="id" column="id"/>
+        <result property="useStatus" column="useStatus"/>
+        <result property="createTime" column="createTime"/>
+        <result property="username" column="username"/>
+        <result property="deptName" column="deptName"/>
+        <result property="expectedReturn" column="expectedReturn"/>
+        <result property="locationName" column="locationName"/>
+        <result property="usagePurpose" column="usagePurpose"/>
+        <!-- 一对多映射 -->
+        <collection property="materialBorrowVoList" ofType="MaterialBorrowVo"
+                    column="id" select="com.systop.asset.mapper.AssetAssignmentsMapper.selectMaterialBorrowDetail">
+        </collection>
+    </resultMap>
+    <select id="selectMaterialBorrowDetail" resultType="MaterialBorrowVo">
+        SELECT ad.id            detailId,
+               m.`code`,
+               m.`name`,
+               m.specification,
+               m.unit,
+               mc.`name`        categoryName,
+               wi.`name`        warehouseName,
+               i.quantity,
+               ad.material_num  materialNum,
+               ad.material_desc materialDesc
+        FROM asset_assignments_detail ad
+                 LEFT JOIN material m ON ad.material_id = m.material_id
+                 LEFT JOIN warehouse_information wi ON wi.id = ad.warehous_id
+                 LEFT JOIN inventory i ON i.material_id = m.material_id
+                 LEFT JOIN material_category mc ON mc.id = m.category_id
+        where ad.assignment_id = #{id}
+          AND ad.warehous_id = i.warehouse_id
+
+    </select>
+</mapper>

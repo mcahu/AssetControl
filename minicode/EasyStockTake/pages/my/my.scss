@@ -1,0 +1,92 @@
+/* pages/my/my.wxss */
+
+page {
+  background-color: #f5f7f9;
+}
+.van-dialog__confirm{
+  color: #26abaa !important;
+}
+.info-box {
+  width: 100%;
+  height: 340rpx;
+  background: url("https://gitee.com/chen-chenghsc/gallery/raw/master/IMG_20250717_093451.jpg") center center no-repeat;
+  background-size: cover;
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
+  .username{
+    width: 100%;
+    height: 150rpx;
+    line-height: 150rpx;
+    // background-color: salmon;
+    font-size: 38rpx;
+    color: rgb(243, 236, 236);
+    box-sizing: border-box;
+    padding-left: 60rpx;
+    padding-top: 40rpx;
+  }
+  .deptname{
+    width: 100%;
+    height: 80rpx;
+    line-height: 80rpx;
+    // background-color: rgb(228, 168, 161);
+    font-size: 28rpx;
+    color: rgb(243, 236, 236);
+    padding-left: 60rpx;
+  }
+}
+
+.tab-box {
+  width: 90%;
+  height: 120rpx;
+  margin: 20rpx auto;
+  padding: 0 30rpx;
+  box-sizing: border-box;
+  border-radius: 15rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+
+  .about-box {
+    width: 80rpx;
+    height: 80rpx;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #e3f8f7;
+    border-radius: 50%;
+  }
+  .about {
+    font-size: 40rpx;
+    color: #26abaa;
+  }
+  .title {
+    margin-left: 40rpx;
+    margin-right: auto;
+    color: #2f2f2f;
+  }
+  .arrow {
+    width: 50rpx;
+    height: 120rpx;
+    line-height: 120rpx;
+    font-size: 30rpx;
+    color: #a5a5a5;
+  }
+}
+.top {
+  margin: -25rpx auto 0rpx;
+}
+
+
+// 退出按钮
+.logout-box {
+  width: 90%;
+  margin: 0 auto;
+  height: 90rpx;
+  line-height: 90rpx;
+  text-align: center;
+  color: #6e7072;
+}
+.sum {
+    color: var(--primary-color);
+}

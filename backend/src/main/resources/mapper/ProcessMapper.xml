@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.ProcessMapper">
+
+    <resultMap type="Process" id="ProcessResult">
+        <result property="id"    column="id"    />
+        <result property="processType"    column="process_type"    />
+        <result property="userId"    column="user_id"    />
+        <result property="processTemplateId"    column="process_template_id"    />
+        <result property="businessId"    column="business_id"    />
+        <result property="title"    column="title"    />
+        <result property="description"    column="description"    />
+        <result property="processInstanceId"    column="process_instance_id"    />
+        <result property="currentAuditor"    column="current_auditor"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="startUserName"    column="startUserName"    />
+        <result property="startDeptName"    column="startDeptName"    />
+        <result property="handleTime"    column="handleTime"    />
+        <result property="code"    column="code"    />
+        <result property="deptId"    column="dept_Id"    />
+    </resultMap>
+
+    <sql id="selectProcessVo">
+        select id, code,process_type, user_id,dept_Id, process_template_id, business_id, title, description, process_instance_id,
+               current_auditor, status, create_time, update_time from process
+    </sql>
+
+    <select id="selectProcessList" parameterType="Process" resultMap="ProcessResult">
+        <include refid="selectProcessVo"/>
+        <where>
+            <if test="processCode != null  and processCode != ''"> and process_code = #{processCode}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="processTemplateId != null "> and process_template_id = #{processTemplateId}</if>
+            <if test="processTypeId != null "> and process_type_id = #{processTypeId}</if>
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="processInstanceId != null  and processInstanceId != ''"> and process_instance_id = #{processInstanceId}</if>
+            <if test="currentAuditor != null  and currentAuditor != ''"> and current_auditor = #{currentAuditor}</if>
+            <if test="status != null "> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectProcessById" parameterType="Long" resultMap="ProcessResult">
+        <include refid="selectProcessVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProcess" parameterType="Process" useGeneratedKeys="true" keyProperty="id">
+        insert into process
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">code,</if>
+            <if test="processType != null and processType != ''">process_Type,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="businessId != null">business_Id,</if>
+            <if test="processTemplateId != null">process_Template_Id,</if>
+            <if test="title != null">title,</if>
+            <if test="description != null">description,</if>
+            <if test="processInstanceId != null">process_instance_id,</if>
+            <if test="currentAuditor != null">current_auditor,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="deptId != null">dept_Id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="processType != null and processType != ''">#{processType},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="businessId != null">#{businessId},</if>
+            <if test="processTemplateId != null">#{processTemplateId},</if>
+
+            <if test="title != null">#{title},</if>
+            <if test="description != null">#{description},</if>
+            <if test="processInstanceId != null">#{processInstanceId},</if>
+            <if test="currentAuditor != null">#{currentAuditor},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="deptId != null">#{deptId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProcess" parameterType="Process">
+        update process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="processType != null and processType != ''">process_Type = #{processType},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="processTemplateId != null">process_template_id = #{processTemplateId},</if>
+            <if test="businessId != null">business_Id = #{businessId},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="processInstanceId != null">process_instance_id = #{processInstanceId},</if>
+            <if test="currentAuditor != null">current_auditor = #{currentAuditor},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProcessById" parameterType="Long">
+        delete from process where id = #{id}
+    </delete>
+
+    <delete id="deleteProcessByIds" parameterType="String">
+        delete from process where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 已处理 -->
+    <select id="findProcessedTaskList" resultMap="ProcessVoResult">
+        select COUNT(*) OVER() AS total, p.id,p.code, p.process_type, p.user_id,
+               p.process_template_id, p.business_id, p.title, p.description,p.code,
+               p.process_instance_id, p.current_auditor, p.status, p.create_time, p.update_time,
+               u.username startUserName,d.dept_name startDeptName,pr.create_time handleTime
+        from process p
+            LEFT JOIN process_record pr ON pr.process_id=p.id
+            LEFT JOIN users u ON u.id=p.user_id
+            LEFT JOIN departments d ON d.id=p.dept_id
+        <where>
+            <if test="processType!=null and processType!= '' ">
+                and p.process_Type=#{processType}
+            </if>
+            <if test="status!=null ">
+                and p.status = #{status}
+            </if>
+            <if test="startUserName!=null and startUserName!= '' ">
+                and u.username like concat("%", #{startUserName},"%")
+            </if>
+            <if test="beginTime!=null ">
+                and DATE(p.create_time) >= #{beginTime}
+            </if>
+            <if test="endTime!=null ">
+                and DATE(p.create_time) &lt;= #{endTime}
+            </if>
+            <if test="handleBeginTime!=null ">
+                and DATE(pr.create_time) >= #{handleBeginTime}
+            </if>
+            <if test="handleEndTime!=null ">
+                and DATE(pr.create_time) &lt;= #{handleEndTime}
+            </if>
+            <if test="userId!=null ">
+                and pr.operate_user_id=#{userId}
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+    <!-- 我发起 -->
+    <select id="findInitiateTaskList" resultMap="ProcessVoResult">
+        select COUNT(*) OVER() AS total, p.id,p.code, p.process_type, p.user_id,
+               p.process_template_id, p.business_id, p.title, p.description,p.code,
+               p.process_instance_id, p.current_auditor, p.status, p.create_time, p.update_time,
+               u.username startUserName,d.dept_name startDeptName
+        from process p
+            LEFT JOIN users u ON u.id=p.user_id
+            LEFT JOIN departments d ON d.id=p.dept_id
+        <where>
+            <if test="processType!=null and processType!= '' ">
+                and p.process_Type=#{processType}
+            </if>
+            <if test="status!=null ">
+                and p.status = #{status}
+            </if>
+            <if test="beginTime!=null ">
+                and DATE(p.create_time) >= #{beginTime}
+            </if>
+            <if test="endTime!=null ">
+                and DATE(p.create_time) &lt;= #{endTime}
+            </if>
+            <if test="userId!=null">
+                AND p.user_id=#{userId}
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+    <!-- 待处理 -->
+    <select id="findPendingTaskList" resultMap="ProcessVoResult">
+        select COUNT(*) OVER() AS total, p.id, p.code,p.process_type, p.user_id,
+               p.process_template_id, p.business_id, p.title, p.description,p.code,
+               p.process_instance_id, p.current_auditor, p.status, p.create_time, p.update_time,
+               u.username startUserName,d.dept_name startDeptName
+        from process p
+            LEFT JOIN users u ON u.id=p.user_id
+            LEFT JOIN departments d ON d.id=p.dept_id
+        <where>
+            <if test="processType!=null and processType!= '' ">
+                and p.process_Type=#{processType}
+            </if>
+            <if test="startUserName!=null and startUserName!= '' ">
+                and u.username like concat("%", #{startUserName},"%")
+            </if>
+            <if test="beginTime!=null ">
+                and DATE(p.create_time) >= #{beginTime}
+            </if>
+            <if test="endTime!=null ">
+                and DATE(p.create_time) &lt;= #{endTime}
+            </if>
+            <if test="processIds!=null ">
+                and p.id in
+                <foreach item="id" collection="processIds" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+    <!-- 员工申请列表 -->
+    <select id="getEmpProcessList" resultMap="ProcessVoResult">
+        select COUNT(*) OVER() AS total, p.id, p.code,p.process_type, p.user_id,
+               p.process_template_id, p.business_id, p.title, p.description,p.code,
+        p.process_instance_id, p.current_auditor, p.status, p.create_time, p.update_time,
+        u.username startUserName,d.dept_name startDeptName,p.create_time handleTime
+        from process p
+        LEFT JOIN users u ON u.id=p.user_id
+        LEFT JOIN departments d ON d.id=p.dept_id
+        <where>
+            <if test="status!=null ">
+                and p.status = #{status}
+            </if>
+            <if test="processType!=null and processType!= '' ">
+                and p.process_Type=#{processType}
+            </if>
+            <if test="startUserName!=null and startUserName!= '' ">
+                and u.username like concat("%", #{startUserName},"%")
+            </if>
+            <if test="beginTime!=null ">
+                and DATE(p.create_time) >= #{beginTime}
+            </if>
+            <if test="endTime!=null ">
+                and DATE(p.create_time) &lt;= #{endTime}
+            </if>
+        </where>
+        order by p.create_time desc
+    </select>
+    <resultMap type="ProcessVo" id="ProcessVoResult">
+        <result property="total" column="total"></result>
+        <collection property="list" ofType="Process">
+            <result property="id"    column="id"    />
+            <result property="code"    column="code"    />
+            <result property="processType"    column="process_type"    />
+            <result property="userId"    column="user_id"    />
+            <result property="processTemplateId"    column="process_template_id"    />
+            <result property="businessId"    column="business_id"    />
+            <result property="title"    column="title"    />
+            <result property="description"    column="description"    />
+            <result property="processInstanceId"    column="process_instance_id"    />
+            <result property="currentAuditor"    column="current_auditor"    />
+            <result property="status"    column="status"    />
+            <result property="createTime"    column="create_time"    />
+            <result property="updateTime"    column="update_time"    />
+            <result property="startUserName"    column="startUserName"    />
+            <result property="startDeptName"    column="startDeptName"    />
+            <result property="handleTime"    column="handleTime"    />
+        </collection>
+    </resultMap>
+</mapper>

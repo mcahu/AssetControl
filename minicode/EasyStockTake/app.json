@@ -1,0 +1,75 @@
+{
+  "entryPagePath": "pages/index/index",
+  "pages": [
+    
+    "pages/check/detail",
+    "pages/check/assetcheck",
+    "pages/materialCheck/detail",
+    "pages/materialCheck/check",
+    "pages/index/index",
+    "pages/login/login",
+    "pages/my/my",
+    "pages/approval/approval",
+    "pages/assetBorrow/assetBorrow",
+    "pages/assetFix/assetFix",
+    "pages/assetReturn/assetReturn",
+    "pages/chart/chart",
+    "pages/logs/logs",
+    "pages/materialApply/materialApply",
+    "pages/materialSelect/materialSelect",
+    "pages/approveDetail/approveDetail",
+    "pages/assetList/assetList",
+    "pages/aboutAsset/aboutAsset",
+    "pages/materialApplyRecord/materialApplyRecord"
+  ],
+  "window": {
+    "navigationBarTitleText": "资产智控",
+    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#00b9b8"
+  },
+  "resolveAlias": {
+    "@/*": "/*"
+  },
+  "usingComponents": {
+    "van-button": "@vant/weapp/button/index",
+    "van-cell": "@vant/weapp/cell/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-cell-group": "@vant/weapp/cell-group/index",
+    "ec-canvas": "./ec-canvas/ec-canvas",
+    "choose-asset": "./components/choose-asset/choose-asset",
+    "assets": "./components/assets/assets",
+    "asset-info": "./components/asset-info/asset-info"
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "tabBar": {
+    "color": "#707070",
+    "selectedColor": "#00b9b8",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "工作台",
+        "iconPath": "static/images/work.png",
+        "selectedIconPath": "static/images/workSelect.png"
+      },
+      {
+        "pagePath": "pages/approval/approval",
+        "text": "审批",
+        "iconPath": "static/images/approval.png",
+        "selectedIconPath": "static/images/approvalSelect.png"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的",
+        "iconPath": "static/images/my.png",
+        "selectedIconPath": "static/images/mySelect.png"
+      }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "当前需要获取你的经纬度"
+    }
+  }
+}

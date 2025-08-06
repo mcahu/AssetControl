@@ -1,0 +1,50 @@
+<!--components/choose-asset/choose-asset.wxml-->
+<van-popup
+  custom-class="pop"
+  show="{{ assetShow }}"
+  round
+  position="bottom"
+  custom-style="height: 85%"
+  bind:close="onClose"
+>
+
+  <view class="fix">
+    <view class="popup-header">
+      <view class="cancle" bindtap="onPopupClose">取消</view>
+      <view class="title">选择资产</view>
+      <view class="confirm" bindtap="onPopupConfirm">确定</view>
+    </view>
+    
+    <!-- 搜索 -->
+    <van-search
+      model:value="{{ searchKeyword }}"
+      placeholder="请输入关键词搜索"
+      bind:input="onSearchInput"
+      use-action-slot
+    >
+      <view slot="action" bind:tap="onSearchClick" class="serach-btn">搜索</view>
+    </van-search>
+
+  </view>
+  <!-- 资产列表 -->
+  <scroll-view 
+    scroll-y
+    class="scroll-y"
+    lower-threshold="100rpx"
+    bindscrolltolower="getMoreData"
+    enable-back-to-top
+    
+    refresher-enabled
+    refresher-default-style="black"
+    refresher-background="#f5f5f5"
+    bindrefresherrefresh="refresherHandle"
+    refresher-triggered="{{refresherTriggered}}"
+    >
+    <assets 
+      assets="{{assets}}" 
+      selected-assets="{{selectedAssets}}" 
+      bind:changes="onAssetsChange"
+      assetsIds="{{assetsIds}}"
+    />
+  </scroll-view>
+</van-popup>

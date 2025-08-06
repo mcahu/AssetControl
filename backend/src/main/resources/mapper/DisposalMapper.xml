@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.DisposalMapper">
+    
+    <resultMap type="Disposal" id="DisposalResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="typeCate"    column="typecate"    />
+        <result property="operator"    column="operator"    />
+        <result property="username" column="username"/>
+        <result property="reason"    column="reason"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+
+        <!-- 一对多映射 -->
+        <collection property="assets" ofType="AssetVo">
+            <result property="id" column="asset_id"/>
+            <result property="pic" column="pic"/>
+            <result property="name" column="name"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="assetCode" column="asset_code"/>
+            <result property="serialNumber" column="serial_number"/>
+            <result property="model" column="model"/>
+        </collection>
+    </resultMap>
+    <sql id="findAllDisposalDetailVo">
+        select     dis.id,
+                   DATE_FORMAT(dis.create_time, '%Y-%m-%d %H:%i:%s') AS create_time,
+                   order_no,
+                   dis.type,
+                   dis.status,
+                   dis.reason,
+--             -- 明细字段
+                   detail.id AS detail_id,
+                   detail.disposal_id,
+                   detail.asset_id,
+                   detail.pic,
+                   detail.name,
+                   asset_categories.name AS category_name,
+                   detail.asset_code,
+                   detail.serial_number,
+                   detail.model
+        from disposal dis
+                 inner join disposal_detail detail on dis.id = detail.disposal_id
+                 inner join asset_categories on asset_categories.id = detail.category_id
+    </sql>
+    <sql id="selectDisposalVo">
+        select d.*, u.username
+        from disposal d
+                 left join users u on d.operator = u.id
+    </sql>
+
+    <select id="selectDisposalList" parameterType="Disposal" resultMap="DisposalResult">
+        <include refid="selectDisposalVo"/>
+        <where>  
+            <if test="orderNo != null  and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="type != null "> and type = #{type}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="operator != null  and operator != ''"> and operator = #{operator}</if>
+            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
+        </where>
+    </select>
+    
+    <select id="selectDisposalById" parameterType="Long" resultMap="DisposalResult">
+        <include refid="selectDisposalVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDisposal" parameterType="Disposal" useGeneratedKeys="true" keyProperty="id">
+        insert into disposal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="type != null">type,</if>
+            <if test="status != null">status,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="operator != null">operator,</if>
+            <if test="reason != null">reason,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="type != null">#{type},</if>
+            <if test="status != null">#{status},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="operator != null">#{operator},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDisposal" parameterType="Disposal">
+        update disposal
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="operator != null">operator = #{operator},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDisposalById" parameterType="Long">
+        delete from disposal where id = #{id}
+    </delete>
+
+    <delete id="deleteDisposalByIds" parameterType="String">
+        delete from disposal where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <insert id="insertDisposalDetailBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        insert into disposal_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="collection[0].disposalId != null">disposal_id,</if>
+            <if test="collection[0].assetId != null">asset_id,</if>
+            <if test="collection[0].pic != null">pic,</if>
+            <if test="collection[0].name != null">name,</if>
+            <if test="collection[0].categoryId != null">category_id,</if>
+            <if test="collection[0].assetCode != null">asset_code,</if>
+            <if test="collection[0].serialNumber != null">serial_number,</if>
+            <if test="collection[0].model != null">model,</if>
+        </trim>
+        values
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="item.disposalId != null">#{item.disposalId},</if>
+                <if test="item.assetId != null">#{item.assetId},</if>
+                <if test="item.pic != null">#{item.pic},</if>
+                <if test="item.name != null">#{item.name},</if>
+                <if test="item.categoryId != null">#{item.categoryId},</if>
+                <if test="item.assetCode != null">#{item.assetCode},</if>
+                <if test="item.serialNumber != null">#{item.serialNumber},</if>
+                <if test="item.model != null">#{item.model},</if>
+            </trim>
+        </foreach>
+    </insert>
+    <select id="selectDisposalDetail" parameterType="String" resultMap="DisposalResult">
+        <include refid="findAllDisposalDetailVo"/>
+        where dis.id = #{id}
+    </select>
+</mapper>

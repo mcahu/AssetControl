@@ -1,0 +1,61 @@
+<!--pages/materialSelect/materialSelect.wxml-->
+<view class="material-select">
+ <view class="header">
+   <!-- 搜索栏 -->
+  <view class="search-bar">
+    <picker class="warehouse-picker" range="{{warehouses}}" range-key="name" value="name" bindchange="bindWarehouseChange">
+      <view class="picker-text">{{selectedWarehouse["name"]}}</view>
+    </picker>
+    <view class="search-input">
+      <icon type="search" size="18" class="search-icon"></icon>
+      <input placeholder="请输入关键字搜索" value="{{searchKeyword}}" bind:blur="searchKeyword"/>
+    </view>
+    <button class="search-btn" bindtap="onSearch">搜索</button>
+  </view>
+
+  <!-- 全选 -->
+  <view class="select-all">
+    <checkbox-group bindchange="handleAllChange">
+      <label class="checkbox-label">
+        <checkbox value="all" class="checkbox-small" checked="{{allChecked}}" disabled="{{(selectedWarehouse.id!='')?false:true}}"/>
+        <text>全选 (已选{{selectedCount}}, 总计{{totalCount}})</text>
+      </label>
+    </checkbox-group>
+  </view>
+ </view>
+
+  <!-- 物料列表 -->
+  <scroll-view class="material-list" scroll-y>
+    <view class="material-item" wx:for="{{materials}}" wx:key="index">
+      <checkbox-group bindchange="handleItemChange" data-index="{{index}}">
+        <label class="item-checkbox">
+          <checkbox value="{{item.materialId}}" class="checkbox-small" disabled="{{(item.quantity>=1&&selectedWarehouse.id!='')?false:true}}" checked="{{item.checked}}"/>
+        </label>
+      </checkbox-group>
+
+      <view class="item-content">
+        <view class="item-info">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-code">物料编码: {{item.code}}</view>
+          <view class="item-spec">物料型号: {{item.specification}}</view>
+          <view class="item-spec">所属仓库: {{item.warehouseName}}</view>
+          <view class="item-stock">库存数量: {{item.quantity}}{{item.unit}}</view>
+        </view>
+      </view>
+
+      <view class="item-quantity">
+        <view class="quantity-controls">
+          <button class="quantity-btn minus" data-index="{{index}}" bind:tap="changeQuantity" disabled="{{item.materialNum >= 1 || !item.checked}}">-</button>
+          <input class="quantity-input" type="number" value="{{item.materialNum}}" bindinput="inputQuantity" data-index="{{index}}" disabled="{{!item.checked}}"/>
+          <button class="quantity-btn plus" data-type="plus"  data-index="{{index}}" bind:tap="changeQuantity" disabled="{{item.materialNum>=item.quantity || !item.checked}}">+</button>
+        </view>
+        <view wx:if="{{item.materialNum>item.quantity}}" class="stock-warning">领用数量不可超过库存数量</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="confirm-btn" bindtap="confirmSelection">确定</button>
+  </view>
+</view>

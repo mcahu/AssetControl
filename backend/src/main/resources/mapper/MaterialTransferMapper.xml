@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.MaterialTransferMapper">
+    <!--    int insertMaterialTransfer(MaterialTransferVo materialTransferVo);-->
+    <insert id="insertMaterialTransfer" useGeneratedKeys="true" keyProperty="id">
+        insert into material_transfer(order_no, from_warehouse_id, to_warehouse_id, operator_id, operator, remark,
+                                      create_time)
+        VALUES (#{orderNo}, #{fromWarehouseId}, #{toWarehouseId}, #{operatorId}, #{operator}, #{remark}, #{createTime})
+    </insert>
+    <!--    int insertMaterialTransferDetail(MaterialTransferDetail materialTransferDetail);-->
+    <insert id="insertMaterialTransferDetail" useGeneratedKeys="true" keyProperty="transferDetailId">
+        insert into material_transfer_detail(transfer_id, material_id, material_code, material_name, serial_unit,
+                                             material_category, material_specification, transfer_count)
+        values (#{transferId}, #{materialId}, #{materialCode}, #{materialName}, #{serialUnit}, #{materialCategory},
+                #{materialSpecification}, #{transferCount})
+    </insert>
+    <!--    List<MaterialTransfer> selectTransferList(int page,int pageSize);-->
+    <resultMap id="MTL" type="MaterialTransferVo">
+        <result property="total" column="total"/>
+        <collection property="mTList" ofType="MaterialTransfer">
+            <id property="id" column="id"/>
+            <result property="orderNo" column="order_no"/>
+            <result property="status" column="status"/>
+            <result property="operator" column="operator"/>
+            <result property="createTime" column="create_time"/>
+            <result property="fromName" column="fromName"/>
+            <result property="toName" column="toName"/>
+            <result property="remark" column="remark"/>
+            <result property="lockStatus" column="lock_status"/>
+        </collection>
+    </resultMap>
+    <select id="selectTransferList" resultMap="MTL">
+        select mt.id,
+        mt.order_no,
+        mt.status,
+        mt.operator,
+        mt.create_time,
+        mt.remark,
+        mt.lock_status,
+        COUNT(mt.id) OVER () as total,
+        wi.name as fromName,
+        iw.name as toName
+        from material_transfer mt
+        left join warehouse_information wi on mt.from_warehouse_id = wi.id
+        left join warehouse_information iw on to_warehouse_id = iw.id
+        <trim prefix="where" suffixOverrides="and">
+            mt.is_delete=0 and
+            <if test="orderNo!='' and orderNo!=null">mt.order_no like concat('%',#{orderNo},'%')</if>
+        </trim>
+        order by mt.id desc
+        limit #{page},#{pageSize}
+    </select>
+    <!--    List<MaterialTransferDetailVo> selectTransferDetail(int id);-->
+    <resultMap id="MTDL" type="MaterialTransferDetailVo">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="status" column="status"/>
+        <result property="operator" column="operator"/>
+        <result property="createTime" column="create_time"/>
+        <result property="fromName" column="fromName"/>
+        <result property="toName" column="toName"/>
+        <result property="fromWarehouseId" column="from_warehouse_id"/>
+        <result property="toWarehouseId" column="to_warehouse_id"/>
+        <result property="remark" column="remark"/>
+        <collection property="mtdList" ofType="MaterialTransferDetail">
+            <id property="transferDetailId" column="transfer_detail_id"/>
+            <result property="transferId" column="transfer_id"/>
+            <result property="materialId" column="material_id"/>
+            <result property="materialCode" column="material_code"/>
+            <result property="materialName" column="material_name"/>
+            <result property="serialUnit" column="serial_unit"/>
+            <result property="transferCount" column="transfer_count"/>
+            <result property="materialCategory" column="material_category"/>
+            <result property="materialSpecification" column="material_specification"/>
+        </collection>
+    </resultMap>
+    <select id="selectTransferDetail" resultMap="MTDL">
+        select mt.id,
+               mt.order_no,
+               mt.status,
+               mt.operator,
+               mt.create_time,
+               mt.remark,
+               mt.from_warehouse_id,
+               mt.to_warehouse_id,
+               wi.name as fromName,
+               iw.name as toName,
+               md.*
+        from material_transfer as mt
+                 left join warehouse_information wi on from_warehouse_id = wi.id
+                 left join warehouse_information iw on mt.to_warehouse_id = iw.id
+                 left join material_transfer_detail md on md.transfer_id = #{id}
+        where mt.id = #{id}
+          and mt.is_delete = 0
+    </select>
+    <!--int updateMaterialInventoryAdd(@Param("wId") Long wId, @Param("mId") Long mId, @Param("count") int count);-->
+    <update id="updateMaterialInventoryAdd">
+        update inventory
+        set quantity=quantity + #{count}
+        where material_id = #{mId}
+          and warehouse_id = #{wId}
+    </update>
+    <!--int updateMaterialInventorySub(@Param("wId") Long wId, @Param("mId") Long mId, @Param("count") int count);-->
+    <update id="updateMaterialInventorySub">
+        update inventory
+        set quantity=quantity - #{count}
+        where material_id = #{mId}
+          and warehouse_id = #{wId}
+    </update>
+    <!--<if test="status==3">lock_status=1,is_delete=1</if> 需要软删可替换-->
+    <update id="updateMaterialTransferStatus" parameterType="Integer">
+        update material_transfer
+        set
+        <trim suffixOverrides=",">
+            status=#{status},
+            <if test="status==3">lock_status=1</if>
+        </trim>
+        where id = #{mtId}
+    </update>
+
+</mapper>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.TransferMapper">
+
+    <!-- 映射结果 -->
+    <resultMap type="TransferVo" id="TransferVoResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="toDeptId"    column="to_dept_id"    />
+        <result property="toDeptName"    column="dept_name"    />
+        <result property="toCompanyName"    column="compnay_name"    />
+        <result property="toLocationId"    column="to_location_id"    />
+        <result property="toLocationName"    column="to_location_name"    />
+        <result property="status"    column="status"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operator"    column="operator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <!-- 一对多映射结果 -->
+    <resultMap type="TransferVo" id="TransferVoResult1">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="toDeptId"    column="to_dept_id"    />
+        <result property="toDeptName"    column="dept_name"    />
+        <result property="toCompanyName"    column="compnay_name"    />
+        <result property="toLocationId"    column="to_location_id"    />
+        <result property="toLocationName"    column="to_location_name"    />
+        <result property="status"    column="status"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operator"    column="operator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="remark"    column="remark"    />
+        <collection property="transferDetails" column="id" ofType="transferDetail" select="selectTransferDetailByTransferId" />
+    </resultMap>
+
+    <!--
+        调拨单明细映射结果
+    -->
+    <resultMap id="TransferDetailVoResult1" type="TransferDetail">
+        <result property="transferDetailId"    column="transfer_detail_id"    />
+        <result property="transferId"    column="transfer_id"    />
+        <result property="assetId"    column="asset_id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="name"    column="name"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="model"    column="model"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="pic"    column="pic"    />
+        <result property="status"    column="status"    />
+        <result property="locationName"    column="location_name"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="reason"    column="reason"    />
+        <result property="trackingNumber"    column="tracking_number"    />
+    </resultMap>
+
+    <!-- 查询SQL -->
+    <sql id="selectTransferVo">
+        select t.id, t.order_no, t.to_dept_id, d.dept_name, t.to_location_id, l.location_name as to_location_name, t.status, t.operator_id, t.operator, t.remark, t.create_time, t.update_time
+        from transfer t, location l, departments d
+        WHERE t.to_location_id = l.id and d.id = t.to_dept_id
+    </sql>
+
+    <!--
+        查询调拨单列表
+        @param transfer 调拨单查询条件
+        @return 调拨单列表
+    -->
+    <select id="selectTransferVoList" parameterType="transfer" resultMap="TransferVoResult">
+        <include refid="selectTransferVo"/>
+        <if test="id != null"> and t.id = #{id}</if>
+        <if test="orderNo != null  and orderNo != ''"> and t.order_no = #{orderNo}</if>
+        <if test="toDeptId != null"> and t.to_dept_id = #{toDeptId}</if>
+        <if test="toLocationId != null"> and t.to_location_id = #{toLocationId}</if>
+        <if test="status != null "> and t.status = #{status}</if>
+        <if test="operatorId != null"> and t.operator_id = #{operatorId}</if>
+        <if test="operator != null  and operator != ''"> and t.operator = #{operator}</if>
+    </select>
+
+    <!--
+        根据ID查询调拨单
+        @param id 调拨单ID
+        @return 调拨单信息
+    -->
+    <select id="selectTransferById" parameterType="Long" resultMap="TransferVoResult1">
+        <include refid="selectTransferVo"/>
+        and t.id = #{id}
+    </select>
+
+    <!--
+        根据调拨单ID查询调拨单明细
+        @param transferId 调拨单ID
+        @return 调拨单明细列表
+    -->
+    <select id="selectTransferDetailByTransferId" parameterType="Long" resultMap="TransferDetailVoResult1">
+        select * from transfer_detail where transfer_id = #{transferId}
+    </select>
+
+    <!--
+        新增调拨单
+        @param transfer 调拨单实体
+        @return 影响行数
+    -->
+    <insert id="insertTransfer" parameterType="transfer" useGeneratedKeys="true" keyProperty="id">
+        insert into transfer (order_no, to_dept_id, to_location_id, status, operator_id, operator, remark)
+            values (#{orderNo}, #{toDeptId}, #{toLocationId}, #{status}, #{operatorId}, #{operator}, #{remark})
+    </insert>
+
+    <!--
+        新增调拨单明细
+        @param transferDetail 调拨单明细实体
+        @return 影响行数
+    -->
+    <insert id="insertTransferDetail" parameterType="transferDetail" useGeneratedKeys="true" keyProperty="transferDetailId">
+        insert into transfer_detail (transfer_id, asset_id, asset_code, name, category_name, model, serial_number, pic, status, location_name, company_name, dept_name, reason, tracking_number)
+            values (#{transferId}, #{assetId}, #{assetCode}, #{name}, #{categoryName}, #{model}, #{serialNumber}, #{pic}, #{status}, #{locationName}, #{companyName}, #{deptName}, #{reason}, #{trackingNumber})
+    </insert>
+
+    <!--
+        审批调拨单
+        @param transfer 调拨单实体
+        @return 影响行数
+    -->
+    <update id="approveTransfer" parameterType="transfer">
+        update transfer set status = #{status} where id = #{id}
+    </update>
+</mapper>

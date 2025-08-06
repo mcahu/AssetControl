@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.RepairMapper">
+    
+    <resultMap type="Repair" id="RepairResult">
+        <result property="id"    column="id"    />
+        <result property="assetsId"    column="assets_id"    />
+        <result property="repairApply"    column="repair_apply"    />
+        <result property="locationId"    column="location_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="repairNo"    column="repair_no"    />
+        <result property="faultDesc"    column="fault_desc"    />
+        <result property="pic"    column="pic"    />
+        <result property="repairResult"    column="repair_result"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="status"    column="status"    />
+        <result property="operator"    column="operator"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="AssetFixVO" id="AssetFixVOResultMap">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="username" column="username"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="expectedReturn" column="expected_return"/>
+        <result property="locationName" column="location_name"/>
+        <result property="faultDesc" column="fault_desc"/>
+
+        <!-- 一对多映射 -->
+        <collection property="assets" ofType="AssetFixDetailVO">
+            <result property="id" column="detail_id"/>
+            <result property="repairId" column="repair_id"/>
+            <result property="assetsId" column="assets_id"/>
+            <result property="pic" column="pic"/>
+            <result property="name" column="name"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="assetCode" column="asset_code"/>
+            <result property="serialNumber" column="serial_number"/>
+            <result property="model" column="model"/>
+            <result property="locationName" column="location_name"/>
+        </collection>
+
+    </resultMap>
+
+    <sql id="selectRepairVo">
+        select id, assets_id, repair_apply, location_id, dept_id, repair_no, fault_desc, pic, repair_result, start_time, end_time, batch_no, status, operator, create_time, update_time from repair
+    </sql>
+    <sql id="selectRepairVo1">
+        select  repair.id as id,DATE_FORMAT(repair.create_time, '%Y-%m-%d %H:%i:%s') as createTime,DATE_FORMAT(repair.start_time, '%Y-%m-%d %H:%i:%s') as startTime,users.username,departments.dept_name,location.location_name,fault_desc
+        from repair
+                 inner join users on repair.repair_apply = users.id
+                 inner join location on repair.location_id = location.id
+                 inner join departments on repair.dept_id = departments.id
+    </sql>
+    <select id="selectRepairList" parameterType="Repair" resultType="map">
+        <include refid="selectRepairVo1"/>
+        <where>  
+            <if test="id != null "> and repair.id = #{id}</if>
+        </where>
+    </select>
+    
+    <select id="selectRepairById" parameterType="Long" resultMap="RepairResult">
+        <include refid="selectRepairVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertRepair" parameterType="Repair" useGeneratedKeys="true" keyProperty="id">
+        insert into repair
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="assetsId != null">assets_id,</if>
+            <if test="repairApply != null">repair_apply,</if>
+            <if test="locationId != null">location_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="repairNo != null and repairNo != ''">repair_no,</if>
+            <if test="faultDesc != null">fault_desc,</if>
+            <if test="pic != null and pic != ''">pic,</if>
+            <if test="repairResult != null">repair_result,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="batchNo != null">batch_no,</if>
+            <if test="status != null">status,</if>
+            <if test="operator != null">operator,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="assetsId != null">#{assetsId},</if>
+            <if test="repairApply != null">#{repairApply},</if>
+            <if test="locationId != null">#{locationId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="repairNo != null and repairNo != ''">#{repairNo},</if>
+            <if test="faultDesc != null">#{faultDesc},</if>
+            <if test="pic != null and pic != ''">#{pic},</if>
+            <if test="repairResult != null">#{repairResult},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="batchNo != null">#{batchNo},</if>
+            <if test="status != null">#{status},</if>
+            <if test="operator != null">#{operator},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepair" parameterType="Repair">
+        update repair
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="assetsId != null">assets_id = #{assetsId},</if>
+            <if test="repairApply != null">repair_apply = #{repairApply},</if>
+            <if test="locationId != null">location_id = #{locationId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="repairNo != null and repairNo != ''">repair_no = #{repairNo},</if>
+            <if test="faultDesc != null">fault_desc = #{faultDesc},</if>
+            <if test="pic != null and pic != ''">pic = #{pic},</if>
+            <if test="repairResult != null">repair_result = #{repairResult},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="batchNo != null">batch_no = #{batchNo},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="operator != null">operator = #{operator},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRepairById" parameterType="Long">
+        delete from repair where id = #{id}
+    </delete>
+
+    <delete id="deleteRepairByIds" parameterType="String">
+        delete from repair where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <sql id="findAllAssetFixVo1">
+        select
+            repair.id,
+            DATE_FORMAT(repair.create_time, '%Y-%m-%d %H:%i:%s') AS create_time,
+            users.username,
+            departments.dept_name,
+            DATE_FORMAT(repair.start_time, '%Y-%m-%d %H:%i:%s') AS start_time,
+            repair.fault_desc,
+            -- 明细字段
+            repair_detail.id AS repair_detail_id,
+            repair_detail.repair_id,
+            repair_detail.assets_id,
+            repair_detail.pic,
+            repair_detail.name,
+            asset_categories.name AS category_name,
+            repair_detail.asset_code,
+            repair_detail.serial_number,
+            repair_detail.model,
+            location.location_name
+        from repair
+                 inner join users on repair.repair_apply = users.id
+                 inner join location on repair.location_id = location.id
+                 inner join departments on repair.dept_id = departments.id
+                 inner join repair_detail on repair.id = repair_detail.repair_id
+                 inner join asset_categories on asset_categories.id = repair_detail.category_id
+
+    </sql>
+    <select id="selectDetail" parameterType="String" resultMap="AssetFixVOResultMap">
+        <include refid="findAllAssetFixVo1"/>
+        where repair.id = #{id}
+    </select>
+</mapper>

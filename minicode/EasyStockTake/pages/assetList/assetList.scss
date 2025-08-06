@@ -1,0 +1,13 @@
+/* pages/assetList/assetList.wxss */
+page {
+  background-color: #f6f8fa;
+}
+.van-tabs__line {
+  background: #00b9b8 !important;
+}
+
+.scroll-y {
+  // margin-top: 190rpx;
+  height: calc(100vh - 190rpx);
+  background: #f7f8fa;
+}

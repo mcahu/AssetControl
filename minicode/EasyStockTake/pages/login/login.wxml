@@ -1,0 +1,30 @@
+<view class="login-container primary-bg" style="padding-top: {{statusBarHeight}}px">
+    <view class="form-title">账号登录</view>
+</view>
+
+<input
+  model:value="{{username}}"
+  placeholder="请输入账号/手机号码"
+  placeholder-style="color:#d2d4d6"
+  class="user-input"
+  maxlength="11"
+/>
+<!-- 修改：将 input 和 eye 包裹在一个 relative 容器中 -->
+<view class="password-container">
+  <input
+    name="password"
+    label="密码"
+    model:value="{{password}}"
+    password="{{passwordType}}"
+    placeholder="请输入密码"
+    class="password-input"
+    placeholder-style="color:#d2d4d6"
+  />
+  <view class="eye" bindtap="togglePasswordVisibility">
+    <!-- 动态切换图标 -->
+    <text class="iconfont {{passwordType  ? 'icon-biyanjing' : 'icon-yanjing'}}"></text>
+  </view>
+</view>
+
+
+<view bind:tap="onSubmit" class="submit-btn">登录</view>

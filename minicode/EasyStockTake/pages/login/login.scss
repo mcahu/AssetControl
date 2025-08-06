@@ -1,0 +1,56 @@
+page {
+  width: 750rpx;
+  height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+  background: url("https://gitee.com/chen-chenghsc/gallery/raw/2b5f92020a10eac88406ff0d5a1f14cb3e7798f0/bg4.png");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+}
+
+.form-title {
+  height: 170rpx;
+  line-height: 170rpx;
+  font-size: 44rpx;
+  text-align: left;
+  margin-bottom: 60rpx;
+  // background-color: beige;
+}
+
+input{
+  height: 100rpx;
+  line-height: 100rpx;
+  border-bottom: 4rpx solid #f8f8f8;
+  padding: 0 10rpx;
+}
+
+// 新增样式：用于包裹 input 和 eye 的容器
+.password-container {
+  position: relative; /* 设置为相对定位 */
+}
+
+.eye {
+  z-index: 9999;
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 24rpx; /* 调整字体大小 */
+  color: #929191; /* 设置图标颜色 */
+  .iconfont {
+    height: 100rpx;
+    line-height: 100rpx;
+    margin-right: 20rpx;
+  }
+}
+
+.submit-btn {
+  width: 90%;
+  height: 80rpx;
+  line-height: 80rpx;
+  margin: 80rpx auto 20rpx;
+  border-radius: 20rpx;
+  text-align: center;
+  color: #fff;
+  background: #86d6d4;
+}

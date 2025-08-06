@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.DepartmentMapper">
+    
+    <resultMap type="Department" id="DepartmentResult">
+        <result property="id"    column="id"    />
+        <result property="deptCode"    column="dept_code"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="level"    column="level"    />
+        <result property="path"    column="path"    />
+        <result property="managerId"    column="manager_id"    />
+        <result property="contact"    column="contact"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="managerName"    column="manager_name"    />
+    </resultMap>
+
+    <sql id="selectDepartmentVo">
+        select d.id, d.dept_code, d.dept_name, d.parent_id, d.level, d.path, d.manager_id, d.contact, d.status, d.create_time,
+               u.real_name as manager_name
+        from departments d
+        left join users u on u.id=d.manager_id
+
+    </sql>
+
+    <select id="selectDepartmentList" parameterType="Department" resultMap="DepartmentResult">
+        <include refid="selectDepartmentVo"/>
+        <where>  
+            <if test="deptCode != null  and deptCode != ''"> and d.dept_code = #{deptCode}</if>
+            <if test="deptName != null  and deptName != ''"> and d.dept_name like concat('%', #{deptName}, '%')</if>
+            <if test="parentId != null "> and d.parent_id = #{parentId}</if>
+            <if test="level != null "> and d.level = #{level}</if>
+            <if test="path != null  and path != ''"> and d.path = #{path}</if>
+            <if test="managerId != null "> and d.manager_id = #{managerId}</if>
+            <if test="contact != null  and contact != ''"> and d.contact = #{contact}</if>
+            <if test="status != null "> and d.status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectDepartmentById" parameterType="Long" resultMap="DepartmentResult">
+        <include refid="selectDepartmentVo"/>
+        where d.id = #{id}
+    </select>
+
+    <select id="selectDepartmentByDeptUserId" parameterType="Long" resultMap="DepartmentResult">
+        select d.id, d.dept_code, d.dept_name, d.parent_id, d.level, d.path, d.manager_id, d.contact, d.status, d.create_time as manager_name
+        from departments d
+                 left join dept_users u on u.dept_id=d.id
+        where u.user_id=#{id}
+    </select>
+
+    <insert id="insertDepartment" parameterType="Department" useGeneratedKeys="true" keyProperty="id">
+        insert into departments
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deptCode != null and deptCode != ''">dept_code,</if>
+            <if test="deptName != null and deptName != ''">dept_name,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="level != null">level,</if>
+            <if test="path != null">path,</if>
+            <if test="managerId != null">manager_id,</if>
+            <if test="contact != null">contact,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deptCode != null and deptCode != ''">#{deptCode},</if>
+            <if test="deptName != null and deptName != ''">#{deptName},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="level != null">#{level},</if>
+            <if test="path != null">#{path},</if>
+            <if test="managerId != null">#{managerId},</if>
+            <if test="contact != null">#{contact},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDepartment" parameterType="Department">
+        update departments
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deptCode != null and deptCode != ''">dept_code = #{deptCode},</if>
+            <if test="deptName != null and deptName != ''">dept_name = #{deptName},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="managerId != null">manager_id = #{managerId},</if>
+            <if test="contact != null">contact = #{contact},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDepartmentById" parameterType="Long">
+        delete from departments where id = #{id}
+    </delete>
+
+    <delete id="deleteDepartmentByIds" parameterType="String">
+        delete from departments where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 根据用户id查询部门 -->
+    <select id="selectDepartmentByUserId" resultMap="DepartmentResult">
+        select d.id, d.dept_name, d.parent_id,  d.manager_id from departments
+            d LEFT JOIN dept_users du ON d.id=du.dept_id where du.user_id=#{userId}
+    </select>
+</mapper>

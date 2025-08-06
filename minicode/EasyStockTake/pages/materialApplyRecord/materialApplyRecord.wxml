@@ -1,0 +1,50 @@
+<!--pages/materialApplyRecord/materialApplyRecord.wxml-->
+<view class="record-page">
+  <!-- 顶部筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-container">
+      <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+        <view class="date-picker">
+          <text class="date-text">{{selectedDate}}</text>
+          <icon type="down" size="16" class="date-icon"></icon>
+        </view>
+      </picker>
+      <view class="search-box">
+        <icon type="search" size="16" class="search-icon"></icon>
+        <input class="search-input" placeholder="请输入关键字搜索" value="{{searchKeyword}}" bindinput="onSearchInput"></input>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats-info">
+      <view class="stats-icon iconfont icon-yanjing"></view>
+      <view class="stats-text">
+        <text class="stats-month">{{currentMonth}}</text>
+        <text class="stats-label">领用数量合计:</text>
+        <text class="stats-value">{{totalQuantity}}</text>
+      </view>
+    </view>
+
+  <!-- 记录列表 -->
+  <scroll-view class="record-list" scroll-y>
+    <view class="record-item" wx:for="{{records}}" wx:key="index">
+      <view class="item-content">
+        <view class="item-info">
+          <view class="item-name">{{item.materialName}} ({{item.materialSpecification}})</view>
+          <view class="item-details">
+            <view class="detail-row"><text class="detail-label">操作人:</text><text class="detail-value">{{item.operatorName}}</text></view>
+            <view class="detail-row"><text class="detail-label">借用人:</text><text class="detail-value">{{item.username}}</text></view>
+            <view class="detail-row"><text class="detail-label">所属仓库:</text><text class="detail-value">{{item.locationName}}</text></view>
+            <view class="detail-row"><text class="detail-label">库存单位:</text><text class="detail-value">{{item.materialUnit}}</text></view>
+          </view>
+          <view class="item-meta">
+            <view class="meta-row"><text class="meta-label">领用数量:</text><text class="meta-value">{{item.materialNum}}</text></view>
+            <view class="meta-row"><text class="meta-label">领用时间:</text><text class="meta-value">{{item.createTime}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{filteredRecords.length === 0}}" class="empty-tip">暂无记录</view>
+  </scroll-view>
+</view>

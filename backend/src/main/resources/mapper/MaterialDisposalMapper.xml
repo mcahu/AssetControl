@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.MaterialDisposalMapper">
+
+    <resultMap type="MaterialDisposal" id="MaterialDisposalResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="warehouseName" column="warehouse_name" />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operator"    column="operator"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+
+        <!-- 一对多映射 -->
+        <collection property="materialDisposalDetails" ofType="MaterialDisposalDetail">
+            <result property="id" column="disposal_detail_id"/>
+            <result property="disposalId" column="disposal_id"/>
+            <result property="materialId" column="material_id"/>
+            <result property="code" column="code"/>
+            <result property="name" column="name"/>
+            <result property="specification" column="specification"/>
+            <result property="unit" column="unit"/>
+            <result property="categoryId" column="category_id"/>
+            <result property="categoryName" column="category_name"/>
+            <result property="stock" column="stock"/>
+            <result property="quantity" column="quantity"/>
+        </collection>
+    </resultMap>
+
+    <sql id="findAllMaterialDisposalDetailVo">
+        select     dis.id,
+                   DATE_FORMAT(dis.create_time, '%Y-%m-%d %H:%i:%s') AS create_time,
+                   order_no,
+                   dis.warehouse_id,
+                   ware.name as warehouse_name,
+                   dis.type,
+                   dis.status,
+                   dis.operator_id,
+                   dis.operator,
+                   dis.remark,
+--             -- 明细字段
+                   detail.id AS disposal_detail_id,
+                   detail.disposal_id,
+                   detail.material_id,
+                   detail.code,
+                   detail.name,
+                   detail.specification,
+                   detail.unit,
+                   detail.category_id,
+                   material_category.name AS category_name,
+                   detail.stock,
+                   detail.quantity
+        from material_disposal dis
+                 inner join material_disposal_detail detail on dis.id = detail.disposal_id
+                 inner join material_category on material_category.id = detail.category_id
+                 inner join warehouse_information ware on ware.id = dis.warehouse_id
+    </sql>
+
+    <sql id="selectMaterialDisposalVo">
+        select dis.id, dis.order_no, dis.warehouse_id, ware.name as warehouse_name, dis.type, dis.status, dis.operator_id,
+               dis.operator, dis.remark, dis.create_time, dis.update_time
+        from material_disposal dis, warehouse_information ware
+        where ware.id = dis.warehouse_id
+    </sql>
+
+    <select id="selectMaterialDisposalById" parameterType="Long" resultMap="MaterialDisposalResult">
+        <include refid="selectMaterialDisposalVo" />
+        and dis.id = #{id}
+    </select>
+
+    <select id="selectMaterialDisposalMetailById" parameterType="Long" resultMap="MaterialDisposalResult">
+        <include refid="findAllMaterialDisposalDetailVo" />
+        where dis.id = #{id}
+    </select>
+
+    <select id="selectMateriaDisposalList" parameterType="MaterialDisposal" resultMap="MaterialDisposalResult">
+        <include refid="selectMaterialDisposalVo" />
+        <if test="orderNo != null  and orderNo != ''"> and dis.order_no = #{orderNo}</if>
+        <if test="warehouseId != null "> and dis.warehouse_id = #{warehouseId}</if>
+        <if test="type != null "> and dis.type = #{type}</if>
+        <if test="status != null "> and dis.status = #{status}</if>
+        <if test="operatorId != null"> and dis.operator_id = #{operatorId}</if>
+        <if test="operator != null  and operator != ''"> and dis.operator = #{operator}</if>
+    </select>
+
+    <insert id="insertMaterialDisposal" parameterType="MaterialDisposal" useGeneratedKeys="true" keyProperty="id">
+        insert into material_disposal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="warehouseId != null ">warehouse_id,</if>
+            <if test="type != null">type,</if>
+            <if test="status != null">status,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operator != null and operator != ''">operator,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="warehouseId != null ">#{warehouseId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="status != null">#{status},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operator != null and operator != ''">#{operator},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+        </trim>
+    </insert>
+
+    <insert id="insertMaterialDisposalDetail" parameterType="MaterialDisposalDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into material_disposal_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="disposalId != null">disposal_id,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="specification != null and specification != ''">specification,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="categoryName != null">category_name,</if>
+            <if test="stock != null">stock,</if>
+            <if test="quantity != null">quantity,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="disposalId != null">#{disposalId},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="specification != null and specification != ''">#{specification},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="categoryName != null">#{categoryName},</if>
+            <if test="stock != null">#{stock},</if>
+            <if test="quantity != null">#{quantity},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMaterialDisposal" parameterType="MaterialDisposal">
+        update material_disposal
+        <set>
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="warehouseId != null ">warehouse_id = #{warehouseId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operator != null and operator != ''">operator = #{operator},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMaterialDisposalDetailByDisposalId"  parameterType="Long">
+        <!-- 先删除关联的明细数据 -->
+        delete from material_disposal_detail where disposal_id = #{disposalId}
+    </delete>
+
+    <delete id="deleteMaterialDisposalById" parameterType="Long">
+        <!-- 再删除主表数据 -->
+        delete from material_disposal where id = #{id}
+    </delete>
+
+    <delete id="deleteMaterialDisposalDetailByDisposalIds" parameterType="Long">
+        <!-- 先批量删除关联的明细数据 -->
+        delete from material_disposal_detail where disposal_id in
+        <foreach collection="array" item="disposalId" open="(" separator="," close=")">
+            #{disposalId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteMaterialDisposalByIds" parameterType="Long">
+        <!-- 再批量删除主表数据 -->
+        delete from material_disposal where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.InventoryRecordsMapper">
+    
+    <resultMap type="InventoryRecords" id="InventoryRecordsResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="operator"    column="operator"    />
+        <result property="taskId"    column="task_id"    />
+        <result property="batchNo"    column="batch_no"    />
+        <result property="isConfirmed"    column="is_confirmed"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="endTime"    column="end_time"    />
+        <result property="confirmedBy"    column="confirmed_by"    />
+        <result property="confirmedAt"    column="confirmed_at"    />
+        <result property="createdTime"    column="created_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="type"    column="type"    />
+
+        <result property="taskName"    column="task_name"    />
+
+    </resultMap>
+
+    <sql id="selectInventoryRecordsVo">
+        select ir.id, ir.`name`, ir.order_no, ir.start_date, ir.end_date, ir.operator, ir.task_id
+             , ir.batch_no, ir.is_confirmed, ir.start_time, ir.end_time, ir.confirmed_by, ir.confirmed_at
+             , ir.created_time, ir.update_time, ir.`type`
+        , u.username as task_name
+        from inventory_records ir
+        left join  users u ON u.id=ir.task_id
+    </sql>
+
+    <select id="selectInventoryRecordsList" parameterType="InventoryRecords" resultMap="InventoryRecordsResult">
+        <include refid="selectInventoryRecordsVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and ir.`name` like concat('%', #{name}, '%')</if>
+            <if test="orderNo != null  and orderNo != ''"> and ir.order_no = #{orderNo}</if>
+            <if test="startDate != null "> and ir.start_date = #{startDate}</if>
+            <if test="endDate != null "> and ir.end_date = #{endDate}</if>
+            <if test="operator != null "> and ir.operator = #{operator}</if>
+            <if test="taskId != null "> and ir.task_id = #{taskId}</if>
+            <if test="batchNo != null  and batchNo != ''"> and ir.batch_no = #{batchNo}</if>
+            <if test="isConfirmed != null "> and ir.is_confirmed = #{isConfirmed}</if>
+            <if test="startTime != null "> and ir.start_time = #{startTime}</if>
+            <if test="endTime != null "> and ir.end_time = #{endTime}</if>
+            <if test="confirmedBy != null "> and ir.confirmed_by = #{confirmedBy}</if>
+            <if test="confirmedAt != null "> and ir.confirmed_at = #{confirmedAt}</if>
+            <if test="createdTime != null "> and ir.created_time = #{createdTime}</if>
+            <if test="type != null "> and ir.`type` = #{type}</if>
+        </where>
+    </select>
+    
+    <select id="selectInventoryRecordsById" parameterType="Long" resultMap="InventoryRecordsResult">
+        <include refid="selectInventoryRecordsVo"/>
+        where ir.id = #{id}
+    </select>
+
+    <insert id="insertInventoryRecords" parameterType="InventoryRecords" useGeneratedKeys="true" keyProperty="id">
+        insert into inventory_records
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">`name`,</if>
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="operator != null">operator,</if>
+            <if test="taskId != null">task_id,</if>
+            <if test="batchNo != null">batch_no,</if>
+            <if test="isConfirmed != null">is_confirmed,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="confirmedBy != null">confirmed_by,</if>
+            <if test="confirmedAt != null">confirmed_at,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="type != null">`type`,</if>
+
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="operator != null">#{operator},</if>
+            <if test="taskId != null">#{taskId},</if>
+            <if test="batchNo != null">#{batchNo},</if>
+            <if test="isConfirmed != null">#{isConfirmed},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="confirmedBy != null">#{confirmedBy},</if>
+            <if test="confirmedAt != null">#{confirmedAt},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="type != null">#{type},</if>
+         </trim>
+    </insert>
+
+    <update id="updateInventoryRecords" parameterType="InventoryRecords">
+        update inventory_records
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="operator != null">operator = #{operator},</if>
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="batchNo != null">batch_no = #{batchNo},</if>
+            <if test="isConfirmed != null">is_confirmed = #{isConfirmed},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="confirmedBy != null">confirmed_by = #{confirmedBy},</if>
+            <if test="confirmedAt != null">confirmed_at = #{confirmedAt},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteInventoryRecordsById" parameterType="Long">
+        delete from inventory_records where id = #{id}
+    </delete>
+
+    <delete id="deleteInventoryRecordsByIds" parameterType="String">
+        delete from inventory_records where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

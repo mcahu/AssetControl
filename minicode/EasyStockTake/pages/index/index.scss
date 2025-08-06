@@ -1,0 +1,137 @@
+
+/**index.wxss**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f6f8fa;
+}
+
+.custom-navbar {
+  position: relative; /* 改为相对定位 */
+  height: 154px;
+  display: flex;
+  align-items: top;
+  justify-content: center;
+  padding: 0 15px;
+  background: url("https://gitee.com/mcahu/figurebed/raw/master/images/20250715110322011.jpg") no-repeat center center;
+  background-size: cover;
+  border-bottom-left-radius: 10%;
+  border-bottom-right-radius: 10%;
+  z-index: 999;
+}
+
+// 我的资产
+.my-asset {
+  width: 90%;
+  height: 200rpx;
+  position: absolute;
+  z-index: 1100;
+  bottom: 0; /* 相对于导航栏底部 */
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.1);
+  .title {
+    width: 100%;
+    height: 80rpx;
+    line-height: 80rpx;
+    font-size: 32rpx;
+    padding-left: 22rpx;
+    // background-color: cadetblue;
+  }
+  .asset-info {
+    width: 100%;
+    // height: 160rpx;
+    // line-height: 160rpx;
+    display: flex;
+    justify-content: space-around;
+    border-bottom-left-radius: 16rpx;
+    border-bottom-right-radius: 16rpx;
+    // background-color: #ca5252;
+    .asset-count-box {
+      height: 110rpx;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      .count{
+        font-size: 32rpx;
+        // font-weight: 700;
+      }
+      .status {
+        font-size: 26rpx;
+        color: #6e757c;
+      }
+    }
+  }
+}
+
+
+// 资产管理
+.asset-manage {
+  width: 90%;
+  height: 260rpx;
+  margin: 20rpx auto 20rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.1);
+  .title {
+    width: 100%;
+    height: 80rpx;
+    line-height: 80rpx;
+    font-size: 32rpx;
+    padding-left: 22rpx;
+  }
+  .manage-box {
+    width: 100%;
+    height: 170rpx;
+    display: flex;
+    justify-content: space-around;
+    // background-color: bisque;
+  }
+  .manage{
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    .iconfont {
+        width: 60rpx;
+        height: 60rpx;
+        text-align: center;
+        line-height: 60rpx;
+        border-radius: 50%;
+        // background-color: salmon;
+        font-size: 36rpx !important;
+        color: #fff;
+    }
+    .desc {
+        font-size: 26rpx;
+        color: #6e757c;
+        margin-top: 18rpx;
+    }
+    .bg1 {
+      background: linear-gradient(135deg, #39d1a5 0%, #94e8d0 80%, #f0fefc 100%);
+    }
+    .bg2 {
+      background: linear-gradient(135deg, #ffb014 0%, #f5bb47 80%, #f0fefc 100%);
+    }
+    .bg3 {
+      background: linear-gradient(135deg, #0dacd3 0%, #17acd1 80%, #f0fefc 100%);
+    }
+    .bg4 {
+      background: linear-gradient(135deg, #ef2a2b 0%, #ef4040 80%, #f0fefc 100%);
+    }
+
+  }
+  
+}
+
+

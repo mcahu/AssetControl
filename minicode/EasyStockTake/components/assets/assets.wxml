@@ -1,0 +1,44 @@
+<view class="asset-container">
+  <van-checkbox-group value="{{ selectedIds }}" bind:change="onCheckChange">
+    <view wx:for="{{assets}}" wx:key="id" class="asset-card">
+      <view class="asset-header">
+        <van-checkbox name="{{item.id}}" data-asset="{{item}}"></van-checkbox>
+        <view class="status" wx:if="{{item.status == 0}}">空闲</view>
+        <view class="status" wx:if="{{item.status == 1}}">领用中</view>
+        <view class="status" wx:if="{{item.status == 2}}">借用中</view>
+        <view class="status" wx:if="{{item.status == 3}}">维修</view>
+        <view class="asset-code">资产编码 {{item.assetCode}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">资产名称</view>
+        <view class="asset-name">{{item.name}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">资产分类</view>
+        <view class="asset-name">{{item.categoryName}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">资产序列号</view>
+        <view class="asset-name">{{item.serialNumber}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">资产型号</view>
+        <view class="asset-name">{{item.model}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">所属部门</view>
+        <view class="asset-name">{{item.deptName}}</view>
+      </view>
+      <view class="asset-box">
+        <view class="asset-title">所在位置</view>
+        <view class="asset-name">{{item.locationName}}</view>
+      </view>
+      
+      <view class="asset-box img-box">
+        <text class="asset-title">资产照片</text>
+        <image src="{{item.pic}}" class="asset-image"></image>
+      </view>
+      <!-- 添加装饰图标 -->
+    </view>
+  </van-checkbox-group>
+</view>

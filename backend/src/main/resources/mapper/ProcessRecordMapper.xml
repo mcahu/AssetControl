@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.ProcessRecordMapper">
+
+    <resultMap type="ProcessRecord" id="ProcessRecordResult">
+        <result property="id"    column="id"    />
+        <result property="processId"    column="process_id"    />
+        <result property="description"    column="description"    />
+        <result property="status"    column="status"    />
+        <result property="operateUserId"    column="operate_user_id"    />
+        <result property="operateUser"    column="operate_user"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectProcessRecordVo">
+        select id, process_id, description, status, operate_user_id, operate_user, create_time, update_time from process_record
+    </sql>
+
+    <select id="selectProcessRecordList" parameterType="ProcessRecord" resultMap="ProcessRecordResult">
+        <include refid="selectProcessRecordVo"/>
+        <where>
+            <if test="processId != null "> and process_id = #{processId}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="operateUserId != null "> and operate_user_id = #{operateUserId}</if>
+            <if test="operateUser != null  and operateUser != ''"> and operate_user = #{operateUser}</if>
+        </where>
+    </select>
+
+    <select id="selectProcessRecordById" parameterType="Long" resultMap="ProcessRecordResult">
+        <include refid="selectProcessRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProcessRecord" parameterType="ProcessRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into process_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="processId != null">process_id,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+            <if test="operateUserId != null">operate_user_id,</if>
+            <if test="operateUser != null">operate_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="processId != null">#{processId},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+            <if test="operateUserId != null">#{operateUserId},</if>
+            <if test="operateUser != null">#{operateUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateProcessRecord" parameterType="ProcessRecord">
+        update process_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="processId != null">process_id = #{processId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="operateUserId != null">operate_user_id = #{operateUserId},</if>
+            <if test="operateUser != null">operate_user = #{operateUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProcessRecordById" parameterType="Long">
+        delete from process_record where id = #{id}
+    </delete>
+
+    <delete id="deleteProcessRecordByIds" parameterType="String">
+        delete from process_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

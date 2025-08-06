@@ -1,0 +1,57 @@
+<!--pages/materialApply/materialApply.wxml-->
+<form class="materialContainer" bindsubmit="submitForm">
+<view class="materialApply">
+  <view class="form-item">
+    <text class="label">领用人：</text>
+    <text class="value">{{materialApply.user}}</text>
+  </view>
+  <picker class="form-item" mode="selector" range="{{departments}}" range-key="deptName" bindchange="bindDepartmentChange">
+    <view class="value-wrap">
+      <view class="label-container">
+        <text class="required">*</text>
+        <text class="label">领用部门：</text>
+      </view>
+      <text class="value">{{departments[selectedDepartmentIndex]["deptName"]?departments[selectedDepartmentIndex]["deptName"]:"请选择部门"}}</text>
+    </view>
+  </picker>
+  <picker class="form-item" mode="date" start="2000-01-01" end="2100-12-31" bindchange="bindDateChange">
+    <view class="value-wrap">
+      <view class="label-container">
+        <text class="required">*</text>
+        <text class="label">领用日期：</text>
+      </view>
+      <text class="value">{{materialApply.assignDate?materialApply.assignDate:"请选择日期"}}</text>
+    </view>
+  </picker>
+  <view class="form-item">
+    <text class="label">领用备注：</text>
+    <textarea class="textarea" name="remark" model:value="{{materialApply.usagePurpose}}" placeholder="请输入领用备注" maxlength="200"  bindinput="onTextChange"></textarea>
+  </view>
+  <view class="button-group">
+    <text bindtap="scanCode">扫码添加</text>
+    <text bindtap="selectMaterials">选择耗材</text>
+  </view>
+</view>
+  <!-- 物料列表 -->
+  <scroll-view class="list-container" scroll-y show-scrollbar="{{false}}">
+    <view class="list-header">
+      <view class="list-col name">产品名称</view>
+      <view class="list-col quantity">领用数量</view>
+      <view class="list-col warehouse">所属仓库</view>
+      <view class="list-col action">操作</view>
+    </view>
+    <view wx:for="{{materialApply.assets}}" wx:key="id" class="list-item">
+      <view class="list-col name">{{item.name}}</view>
+      <view class="list-col quantity">{{item.materialNum}}</view>
+      <view class="list-col warehouse">{{item.warehouseName || '默认仓库'}}</view>
+      <view class="list-col action">
+        <text class="delete-btn" bindtap="deleteMaterial" data-index="{{index}}">删除</text>
+      </view>
+    </view>
+    <view wx:if="{{!selectedMaterials || selectedMaterials.length === 0}}" class="empty-tip">
+      暂无选中物料，请点击"选择耗材"添加
+    </view>
+  </scroll-view>
+<button class="submit-btn" form-type="submit">立即领用</button>
+</form>
+<van-dialog id="van-dialog" />

@@ -1,0 +1,63 @@
+<!--pages/aboutAsset/aboutAsset.wxml-->
+<view class="container">
+  <view class="header">
+    <image class="logo" src="/static/images/logo.png"></image>
+    <view class="title">资产智控系统</view>
+    <view class="subtitle">智能化资产管理解决方案</view>
+  </view>
+
+  <view class="content">
+    <view class="section">
+      <view class="section-title">系统简介</view>
+      <view class="section-content">
+        资产智控系统是一款专为企业资产管理设计的微信小程序，提供资产借用、归还、维修、盘点等全生命周期管理功能，帮助企业实现资产的智能化、规范化管理，提高资产利用率，降低管理成本。
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">主要功能</view>
+      <view class="feature-list">
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-zichanjieyong"></view>
+          <view class="feature-view">资产借用</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-zichantuiku"></view>
+          <view class="feature-view">资产归还</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-weixiujilu"></view>
+          <view class="feature-view">资产维修</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-haocaipandian"></view>
+          <view class="feature-view">资产盘点</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-qingdan"></view>
+          <view class="feature-view">耗材领用</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon iconfont icon-haocaichuku"></view>
+          <view class="feature-view">耗材退还</view>
+        </view>
+
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">使用说明</view>
+      <view class="section-content">
+        1. 登录系统后，在首页可以查看个人资产情况
+        2. 点击"借用资产"可以申请借用公司资产
+        3. 点击"资产列表"可以查看所有资产信息
+        4. 借用的资产需要按时归还，逾期会产生提醒
+        5. 资产出现问题时，可以提交维修申请
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">
+    <view class="copyright">© 2025 资产智控系统 版权所有</view>
+  </view>
+</view>

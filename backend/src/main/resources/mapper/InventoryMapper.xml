@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.InventoryMapper">
+
+    <resultMap type="Inventory" id="InventoryResult">
+        <result property="id"    column="id"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="materialId"    column="material_id"    />
+        <result property="warehouseId"    column="warehouse_id"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="lockQuantity"    column="lock_quantity"    />
+        <result property="availableQuantity"    column="available_quantity"    />
+        <result property="createdTime"    column="created_time"    />
+        <result property="updatedTime"    column="updated_time"    />
+    </resultMap>
+
+    <sql id="selectInventoryVo">
+        select id, category_id, material_id, warehouse_id, quantity, lock_quantity, available_quantity, created_time, updated_time from inventory
+    </sql>
+
+    <select id="selectInventoryList" parameterType="Inventory" resultMap="InventoryResult">
+        <include refid="selectInventoryVo"/>
+        <where>
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="materialId != null "> and material_id = #{materialId}</if>
+            <if test="warehouseId != null "> and warehouse_id = #{warehouseId}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="lockQuantity != null "> and lock_quantity = #{lockQuantity}</if>
+            <if test="availableQuantity != null "> and available_quantity = #{availableQuantity}</if>
+        </where>
+    </select>
+
+    <select id="selectInventoryById" parameterType="Long" resultMap="InventoryResult">
+        <include refid="selectInventoryVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertInventory" parameterType="Inventory" useGeneratedKeys="true" keyProperty="id">
+        insert into inventory
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">category_id,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="warehouseId != null">warehouse_id,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="lockQuantity != null">lock_quantity,</if>
+            <if test="availableQuantity != null">available_quantity,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedTime != null">updated_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="warehouseId != null">#{warehouseId},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="lockQuantity != null">#{lockQuantity},</if>
+            <if test="availableQuantity != null">#{availableQuantity},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateInventory" parameterType="Inventory">
+        update inventory
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="warehouseId != null">warehouse_id = #{warehouseId},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="lockQuantity != null">lock_quantity = #{lockQuantity},</if>
+            <if test="availableQuantity != null">available_quantity = #{availableQuantity},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteInventoryById" parameterType="Long">
+        delete from inventory where id = #{id}
+    </delete>
+
+    <delete id="deleteInventoryByIds" parameterType="String">
+        delete from inventory where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <update id="updateInventoryByMaterialId" parameterType="Inventory">
+        update inventory
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="warehouseId != null">warehouse_id = #{warehouseId},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="lockQuantity != null">lock_quantity = #{lockQuantity},</if>
+            <if test="availableQuantity != null">available_quantity = #{availableQuantity},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+        </trim>
+        where material_id = #{materialId}
+    </update>
+
+    <select id="selectInventoryWarningList" resultType="java.util.HashMap">
+        SELECT
+        m.name AS materialName,
+        mc.name AS categoryName,
+        mr.name AS warehouseName,
+        i.quantity,
+        i.lock_quantity AS lockQuantity
+        FROM
+        inventory i
+        LEFT JOIN
+        material m ON i.material_id = m.material_id
+        LEFT JOIN
+        material_category mc ON i.category_id = mc.id
+        LEFT JOIN
+        warehouse_information mr ON i.warehouse_id = mr.id
+        WHERE
+        i.quantity &lt;= i.lock_quantity
+        AND i.quantity &gt;= 0  -- 只显示还有库存的预警
+        ORDER BY
+        i.quantity ASC
+    </select>
+</mapper>

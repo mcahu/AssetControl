@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.AssetAssignmentsDetailMapper">
+    
+    <resultMap type="AssetAssignmentsDetail" id="AssetAssignmentsDetailResult">
+        <result property="id"    column="id"    />
+        <result property="assignmentId"    column="assignment_id"    />
+        <result property="assetsId"    column="assets_id"    />
+        <result property="pic"    column="pic"    />
+        <result property="name"    column="name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="model"    column="model"    />
+        <result property="locationId"    column="location_id"    />
+        <result property="materialId"    column="material_id"    />
+        <result property="warehouseId"    column="warehous_id"    />
+    </resultMap>
+
+    <sql id="selectAssetAssignmentsDetailVo">
+        select id, assignment_id, assets_id, pic, name, category_id, asset_code, serial_number, model, location_id, material_id, warehous_id from asset_assignments_detail
+    </sql>
+
+    <select id="selectAssetAssignmentsDetailList" parameterType="AssetAssignmentsDetail" resultMap="AssetAssignmentsDetailResult">
+        <include refid="selectAssetAssignmentsDetailVo"/>
+        <where>  
+            <if test="assignmentId != null "> and assignment_id = #{assignmentId}</if>
+            <if test="assetsId != null "> and assets_id = #{assetsId}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="assetCode != null  and assetCode != ''"> and asset_code = #{assetCode}</if>
+            <if test="serialNumber != null  and serialNumber != ''"> and serial_number = #{serialNumber}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
+            <if test="locationId != null "> and location_id = #{locationId}</if>
+            <if test="materialId != null "> and material_id = #{materialId}</if>
+            <if test="warehousId != null "> and warehous_id = #{warehousId}</if>
+        </where>
+    </select>
+    
+    <select id="selectAssetAssignmentsDetailById" parameterType="Long" resultMap="AssetAssignmentsDetailResult">
+        <include refid="selectAssetAssignmentsDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertAssetAssignmentsDetail" parameterType="AssetAssignmentsDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into asset_assignments_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="assignmentId != null">assignment_id,</if>
+            <if test="assetsId != null">assets_id,</if>
+            <if test="pic != null">pic,</if>
+            <if test="name != null">name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="assetCode != null">asset_code,</if>
+            <if test="serialNumber != null">serial_number,</if>
+            <if test="model != null">model,</if>
+            <if test="locationId != null">location_id,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="warehouseId != null">warehous_id,</if>
+            <if test="materialNum != null">material_Num,</if>
+            <if test="materialDesc != null">material_Desc,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="assignmentId != null">#{assignmentId},</if>
+            <if test="assetsId != null">#{assetsId},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="name != null">#{name},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="assetCode != null">#{assetCode},</if>
+            <if test="serialNumber != null">#{serialNumber},</if>
+            <if test="model != null">#{model},</if>
+            <if test="locationId != null">#{locationId},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="warehouseId != null">#{warehouseId},</if>
+            <if test="materialNum != null">#{materialNum},</if>
+            <if test="materialDesc != null">#{materialDesc},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAssetAssignmentsDetail" parameterType="AssetAssignmentsDetail">
+        update asset_assignments_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="assignmentId != null">assignment_id = #{assignmentId},</if>
+            <if test="assetsId != null">assets_id = #{assetsId},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="assetCode != null">asset_code = #{assetCode},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="locationId != null">location_id = #{locationId},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="warehousId != null">warehous_id = #{warehousId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAssetAssignmentsDetailById" parameterType="Long">
+        delete from asset_assignments_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteAssetAssignmentsDetailByIds" parameterType="String">
+        delete from asset_assignments_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <insert id="insertAssignmentBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO asset_assignments_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="collection[0].assignmentId != null">assignment_id,</if>
+            <if test="collection[0].assetsId != null">assets_id,</if>
+            <if test="collection[0].pic != null">pic,</if>
+            <if test="collection[0].name != null">name,</if>
+            <if test="collection[0].categoryId != null">category_id,</if>
+            <if test="collection[0].assetCode != null">asset_code,</if>
+            <if test="collection[0].serialNumber != null">serial_number,</if>
+            <if test="collection[0].model != null">model,</if>
+            <if test="collection[0].locationId != null">location_id,</if>
+            <if test="collection[0].materialId != null">material_id,</if>
+            <if test="collection[0].warehouseId != null">warehous_id,</if>
+        </trim>
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="item.assignmentId != null">#{item.assignmentId},</if>
+                <if test="item.assetsId != null">#{item.assetsId},</if>
+                <if test="item.pic != null">#{item.pic},</if>
+                <if test="item.name != null">#{item.name},</if>
+                <if test="item.categoryId != null">#{item.categoryId},</if>
+                <if test="item.assetCode != null">#{item.assetCode},</if>
+                <if test="item.serialNumber != null">#{item.serialNumber},</if>
+                <if test="item.model != null">#{item.model},</if>
+                <if test="item.locationId != null">#{item.locationId},</if>
+                <if test="item.materialId != null">#{item.materialId},</if>
+                <if test="item.warehouseId != null">#{item.warehouseId},</if>
+            </trim>
+        </foreach>
+    </insert>
+    <select id="selectAssetAssignmentsByAssignmentId" parameterType="Long" resultMap="AssetAssignmentsDetailResult">
+        <include refid="selectAssetAssignmentsDetailVo"/>
+        where assignment_id = #{id}
+    </select>
+</mapper>

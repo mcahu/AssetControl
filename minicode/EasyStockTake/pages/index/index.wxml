@@ -1,0 +1,91 @@
+<!--index.wxml-->
+<view class="custom-navbar" style="padding-top: {{statusBarHeight}}px">
+  <!-- 导航栏内容 -->
+  工作台
+  <view class="my-asset">
+    <view class="title">我的资产</view>
+    <view class="asset-info">
+      <navigator class="asset-count-box" url="/pages/assetList/assetList">
+        <view class="count">{{count}}</view>
+        <view class="status">全部资产</view>
+      </navigator>
+      <navigator class="asset-count-box" url="/pages/assetList/assetList">
+        <view class="count">{{borrowing}}</view>
+        <view class="status">使用中</view>
+      </navigator>
+      <navigator class="asset-count-box" url="/pages/assetList/assetList">
+        <view class="count">{{fixing}}</view>
+        <view class="status">维修中</view>
+      </navigator>
+    </view>
+  </view>
+</view>
+
+
+<!-- 资产管理 -->
+<view class="asset-manage">
+  <view class="title">资产管理
+  </view>
+  <view class="manage-box">
+    <navigator class="manage" url="/pages/check/assetcheck">
+      <view class="iconfont icon-haocaipandian bg1"></view>
+      <view class="desc">
+        资产盘点
+      </view>
+    </navigator>
+    <navigator class="manage" url="/pages/assetBorrow/assetBorrow">
+      <view class="iconfont icon-zichanjieyong bg2"></view>
+      <view class="desc" >
+        借用资产
+      </view>
+    </navigator>
+    <navigator class="manage" url="/pages/assetReturn/assetReturn">
+      <view class="iconfont icon-zichantuiku bg3"></view>
+      <view class="desc" >
+        退还资产
+      </view>
+    </navigator>
+    <navigator class="manage" url="/pages/assetFix/assetFix">
+      <view class="iconfont  icon-weixiujilu bg4"></view>
+      <view class="desc" >
+        报修资产
+      </view>
+    </navigator>
+  </view>
+</view>
+
+
+<!--耗材管理 -->
+<view class="asset-manage">
+  <view class="title">耗材管理
+  </view>
+  <view class="manage-box">
+    <navigator class="manage" url="/pages/materialApply/materialApply">
+      <view class="iconfont icon-qingdan bg1"></view>
+      <view class="desc">
+        领用耗材
+      </view>
+    </navigator>
+    <navigator class="manage">
+      <view class="iconfont icon-zichanjieyong bg2"></view>
+      <view class="desc">
+        借用耗材
+      </view>
+    </navigator>
+    <navigator class="manage" url="/pages/materialCheck/check">
+      <view class="iconfont icon-zichantuiku bg3"></view>
+      <view class="desc">
+        耗材盘点
+      </view>
+    </navigator>
+    <navigator class="manage" url="/pages/materialApplyRecord/materialApplyRecord">
+      <view class="iconfont icon-haocaipandian bg4"></view>
+      <view class="desc">
+        领用记录
+      </view>
+    </navigator>
+  </view>
+</view>
+
+
+

@@ -1,0 +1,21 @@
+ <view class="material-check-container">
+    <!-- 顶部信息区域 -->
+    <view class="header-info" wx:for="{{checkAssetList}}" wx:key="id">
+      <view class="header-title">
+        <text class="title-text">{{item.name}}</text>
+        <text class="status-text">{{item.isConfirmed == 1 ? '已完成' : '未完成'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="label">盘点时间</text>
+        <text class="value">{{item.startTime}} 至 {{item.endTime}}</text>
+      </view>
+      <view class="info-row">
+        <text class="label">负责人</text>
+        <text class="value">{{item.taskName}}</text>
+      </view>
+      <view class="detail-button" data-id="{{item.id}}" bindtap="viewDetail">查看详情→</view>
+    </view>
+
+    <!-- 资产列表 -->
+    <van-empty wx:if="{{isEmity}}" description="暂无数据" />
+  </view>

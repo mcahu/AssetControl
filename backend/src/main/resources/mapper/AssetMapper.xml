@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.AssetMapper">
+    <!-- 映射结果 -->
+    <resultMap type="Asset" id="AssetsResult">
+        <result property="id"    column="id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="model"    column="model"    />
+        <result property="name"    column="name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="status"    column="status"    />
+        <result property="locationId"    column="location_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="qrcode"    column="qrcode"    />
+        <result property="batchNumber"    column="batch_number"    />
+        <result property="principal"    column="principal"    />
+        <result property="purchaseCost"    column="purchase_cost"    />
+        <result property="purchaseDate"    column="purchase_date"    />
+        <result property="pic"    column="pic"    />
+        <result property="unit"    column="unit"    />
+        <result property="assignedTo"    column="assigned_to"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 连表映射结果 -->
+    <resultMap type="AssetVo" id="AssetsJoinResult">
+        <result property="id"    column="id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="model"    column="model"    />
+        <result property="name"    column="name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="categoryName"    column="category_name"    />
+        <result property="status"    column="status"    />
+        <result property="locationId"    column="location_id"    />
+        <result property="locationName"    column="location_name"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="qrcode"    column="qrcode"    />
+        <result property="batchNumber"    column="batch_number"    />
+        <result property="principal"    column="principal"    />
+        <result property="principalName"    column="principal_name"    />
+        <result property="purchaseCost"    column="purchase_cost"    />
+        <result property="purchaseDate"    column="purchase_date"    />
+        <result property="pic"    column="pic"    />
+        <result property="unit"    column="unit"    />
+        <result property="assignedTo"    column="assigned_to"    />
+        <result property="assignedToName"    column="assigned_to_name"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <!-- 连表查询SQL -->
+    <sql id="selectAssetsVo1">
+        SELECT t4.*, u1.username as assigned_to_name FROM
+            (SELECT t3.*, u.username as principal_name FROM
+                (SELECT t2.*, dept.dept_name FROM
+                    (SELECT t1.*, loc.location_name FROM
+                        (SELECT ass.*, ac.`name` as category_name FROM
+                            assets ass LEFT JOIN asset_categories ac ON ass.category_id = ac.id) t1
+                            LEFT JOIN location loc ON t1.location_id = loc.id) t2
+                        LEFT JOIN departments dept ON t2.dept_id = dept.id) t3
+                    LEFT JOIN users u ON t3.principal = u.id) t4
+                LEFT JOIN users u1 ON t4.assigned_to = u1.id
+    </sql>
+
+    <!-- 查询SQL -->
+    <sql id="selectAssetsVo">
+        select id, asset_code, serial_number, model, name, category_id, status, location_id, dept_id, qrcode,batch_number,
+               principal, purchase_cost, purchase_date, pic, unit, assigned_to, is_deleted, remark, create_time, update_time
+        from assets
+    </sql>
+
+    <!-- 根据条件连表查询对应数据 -->
+    <select id="selectAssetJoinList" parameterType="Asset" resultMap="AssetsJoinResult">
+        <include refid="selectAssetsVo1"/>
+        <where>
+            <if test="assetCode != null  and assetCode != ''"> and t4.asset_code = #{assetCode}</if>
+            <if test="serialNumber != null  and serialNumber != ''"> and t4.serial_number = #{serialNumber}</if>
+            <if test="model != null  and model != ''"> and t4.model = #{model}</if>
+            <if test="name != null  and name != ''"> and t4.name like concat('%', #{name}, '%')</if>
+            <if test="categoryId != null "> and t4.category_id = #{categoryId}</if>
+            <if test="status != null "> and t4.status = #{status}</if>
+            <if test="locationId != null "> and t4.location_id = #{locationId}</if>
+            <if test="deptId != null "> and t4.dept_id = #{dept_id}</if>
+            <if test="qrcode != null  and qrcode != ''"> and t4.qrcode = #{qrcode}</if>
+            <if test="batchNumber != null  and batchNumber != ''"> and t4.batch_number = #{batchNumber}</if>
+            <if test="principal != null "> and t4.principal = #{principal}</if>
+            <if test="purchaseCost != null "> and t4.purchase_cost = #{purchaseCost}</if>
+            <if test="purchaseDate != null "> and t4.purchase_date = #{purchaseDate}</if>
+            <if test="pic != null  and pic != ''"> and t4.pic = #{pic}</if>
+            <if test="unit != null  and unit != ''"> and t4.unit = #{unit}</if>
+            <if test="assignedTo != null "> and t4.assigned_to = #{assignedTo}</if>
+            and t4.is_deleted = 0
+        </where>
+        order by t4.create_time desc
+    </select>
+
+    <!-- 根据条件查询对应数据 -->
+    <select id="selectAssetList" parameterType="Asset" resultMap="AssetsResult">
+        <include refid="selectAssetsVo"/>
+        <where>
+            <if test="assetCode != null  and assetCode != ''"> and asset_code = #{assetCode}</if>
+            <if test="serialNumber != null  and serialNumber != ''"> and serial_number = #{serialNumber}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="status != null "> and status = #{status}</if>
+            <if test="locationId != null "> and location_id = #{locationId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="qrcode != null  and qrcode != ''"> and qrcode = #{qrcode}</if>
+            <if test="batchNumber != null  and batchNumber != ''"> and batch_number = #{batchNumber}</if>
+            <if test="principal != null "> and principal = #{principal}</if>
+            <if test="purchaseCost != null "> and purchase_cost = #{purchaseCost}</if>
+            <if test="purchaseDate != null "> and purchase_date = #{purchaseDate}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
+            <if test="assignedTo != null "> and assigned_to = #{assignedTo}</if>
+             and is_deleted = 0
+        </where>
+    </select>
+
+    <!-- 根据Id查询一个数据 -->
+    <select id="selectAssetById" parameterType="Long" resultMap="AssetsResult">
+        <include refid="selectAssetsVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 根据Id查询一个数据 -->
+    <select id="selectAssetVoById" parameterType="Long" resultMap="AssetsJoinResult">
+        <include refid="selectAssetsVo1"/>
+        where t4.id = #{id}
+    </select>
+
+    <!-- 插入资产数据 -->
+    <insert id="insertAsset" parameterType="Asset" useGeneratedKeys="true" keyProperty="id">
+        insert into assets
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="assetCode != null and assetCode != ''">asset_code,</if>
+            <if test="serialNumber != null">serial_number,</if>
+            <if test="model != null and model != ''">model,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="status != null">status,</if>
+            <if test="locationId != null">location_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="qrcode != null and qrcode != ''">qrcode,</if>
+            <if test="batchNumber != null">batch_number,</if>
+            <if test="principal != null">principal,</if>
+            <if test="purchaseCost != null">purchase_cost,</if>
+            <if test="purchaseDate != null">purchase_date,</if>
+            <if test="pic != null">pic,</if>
+            <if test="unit != null  and unit != ''">unit,</if>
+            <if test="assignedTo != null">assigned_to,</if>
+            is_deleted,
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="assetCode != null and assetCode != ''">#{assetCode},</if>
+            <if test="serialNumber != null">#{serialNumber},</if>
+            <if test="model != null and model != ''">#{model},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="locationId != null">#{locationId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="qrcode != null and qrcode != ''">#{qrcode},</if>
+            <if test="batchNumber != null">#{batchNumber},</if>
+            <if test="principal != null">#{principal},</if>
+            <if test="purchaseCost != null">#{purchaseCost},</if>
+            <if test="purchaseDate != null">#{purchaseDate},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="unit != null  and unit != ''">#{unit},</if>
+            <if test="assignedTo != null">#{assignedTo},</if>
+            0,
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量插入资产数据 -->
+    <insert id="insertAssetBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+            insert into assets
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="collection[0].assetCode != null and collection[0].assetCode != ''">asset_code,</if>
+                <if test="collection[0].serialNumber != null">serial_number,</if>
+                <if test="collection[0].model != null and collection[0].model != ''">model,</if>
+                <if test="collection[0].name != null and collection[0].name != ''">name,</if>
+                <if test="collection[0].categoryId != null">category_id,</if>
+                <if test="collection[0].status != null">status,</if>
+                <if test="collection[0].locationId != null">location_id,</if>
+                <if test="collection[0].deptId != null">dept_id,</if>
+                <if test="collection[0].qrcode != null and collection[0].qrcode != ''">qrcode,</if>
+                <if test="collection[0].batchNumber != null">batch_number,</if>
+                <if test="collection[0].principal != null">principal,</if>
+                <if test="collection[0].purchaseCost != null">purchase_cost,</if>
+                <if test="collection[0].purchaseDate != null">purchase_date,</if>
+                <if test="collection[0].pic != null">pic,</if>
+                <if test="collection[0].unit != null  and collection[0].unit != ''">unit,</if>
+                <if test="collection[0].assignedTo != null">assigned_to,</if>
+                is_deleted,
+                <if test="collection[0].remark != null">remark,</if>
+                <if test="collection[0].createTime != null">create_time,</if>
+                <if test="collection[0].updateTime != null">update_time,</if>
+            </trim>
+        values
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="item.assetCode != null and item.assetCode != ''">#{item.assetCode},</if>
+                <if test="item.serialNumber != null">#{item.serialNumber},</if>
+                <if test="item.model != null and item.model != ''">#{item.model},</if>
+                <if test="item.name != null and item.name != ''">#{item.name},</if>
+                <if test="item.categoryId != null">#{item.categoryId},</if>
+                <if test="item.status != null">#{item.status},</if>
+                <if test="item.locationId != null">#{item.locationId},</if>
+                <if test="item.deptId != null">#{item.deptId},</if>
+                <if test="item.qrcode != null and item.qrcode != ''">#{item.qrcode},</if>
+                <if test="item.batchNumber != null">#{item.batchNumber},</if>
+                <if test="item.principal != null">#{item.principal},</if>
+                <if test="item.purchaseCost != null">#{item.purchaseCost},</if>
+                <if test="item.purchaseDate != null">#{item.purchaseDate},</if>
+                <if test="item.pic != null">#{item.pic},</if>
+                <if test="item.unit != null  and item.unit != ''">#{item.unit},</if>
+                <if test="item.assignedTo != null">#{item.assignedTo},</if>
+                0,
+                <if test="item.remark != null">#{item.remark},</if>
+                <if test="item.createTime != null">#{item.createTime},</if>
+                <if test="item.updateTime != null">#{item.updateTime},</if>
+            </trim>
+        </foreach>
+    </insert>
+
+    <!-- 更新资产数据 -->
+    <update id="updateAsset">
+        update assets
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="assetCode != null and assetCode != ''">asset_code = #{assetCode},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="model != null and model != ''">model = #{model},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="locationId != null">location_id = #{locationId},</if>
+            <if test="deptId != null ">dept_id = #{deptId},</if>
+            <if test="qrcode != null and qrcode != ''">qrcode = #{qrcode},</if>
+            <if test="batchNumber != null">batch_number = #{batchNumber},</if>
+            <if test="principal != null">principal = #{principal},</if>
+            <if test="purchaseCost != null">purchase_cost = #{purchaseCost},</if>
+            <if test="purchaseDate != null">purchase_date = #{purchaseDate},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="unit != null  and unit != ''">unit = #{unit},</if>
+            <if test="assignedTo != null">assigned_to = #{assignedTo},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- 删除资产数据 -->
+    <update id="deleteAsset"  parameterType="Long">
+        update assets set is_deleted = 1 where id = #{id}
+    </update>
+
+    <resultMap id="statusStatsResultMap" type="java.util.HashMap">
+        <result property="status" column="status" javaType="java.lang.Integer"/>
+        <result property="count" column="count" javaType="java.lang.Long"/>
+        <result property="percentage" column="percentage" javaType="java.lang.Double"/>
+    </resultMap>
+
+    <select id="countByStatusGroup" resultMap="statusStatsResultMap">
+        SELECT
+            status as status,
+            COUNT(*) as count,
+        ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM assets WHERE is_deleted = 0), 2) as percentage
+        FROM assets
+        WHERE is_deleted = 0
+        GROUP BY status
+    </select>
+
+    <!-- AssetMapper.xml -->
+    <select id="countByCategoryAndStatusGroup" resultType="java.util.HashMap">
+        SELECT
+            ac.name AS categoryName,
+            COUNT(a.id) AS total,
+            SUM(CASE WHEN a.status = 0 THEN 1 ELSE 0 END) AS idleCount,
+            SUM(CASE WHEN a.status = 1 THEN 1 ELSE 0 END) AS receiveCount,
+            SUM(CASE WHEN a.status = 2 THEN 1 ELSE 0 END) AS inUseCount,
+            SUM(CASE WHEN a.status = 3 THEN 1 ELSE 0 END) AS repairingCount,
+            SUM(CASE WHEN a.status = 4 THEN 1 ELSE 0 END) AS scrappedCount,
+            SUM(CASE WHEN a.status = 5 THEN 1 ELSE 0 END) AS otherCount
+        FROM
+            assets a
+                LEFT JOIN
+            asset_categories ac ON a.category_id = ac.id
+        WHERE
+            a.is_deleted = 0
+        GROUP BY
+            ac.name
+    </select>
+
+
+    <select id="countByDeptAndStatusGroup" resultType="java.util.HashMap">
+        SELECT
+            d.dept_name AS deptName,
+            COUNT(a.id) AS total,
+            ROUND(COUNT(a.id) * 100.0 / (SELECT COUNT(*) FROM assets WHERE is_deleted = 0), 2) AS percentage,
+            SUM(CASE WHEN a.status = 0 THEN 1 ELSE 0 END) AS idleCount,
+            SUM(CASE WHEN a.status = 1 THEN 1 ELSE 0 END) AS receiveCount,
+            SUM(CASE WHEN a.status = 2 THEN 1 ELSE 0 END) AS inUseCount,
+            SUM(CASE WHEN a.status = 3 THEN 1 ELSE 0 END) AS repairingCount,
+            SUM(CASE WHEN a.status = 4 THEN 1 ELSE 0 END) AS scrappedCount,
+            SUM(CASE WHEN a.status = 5 THEN 1 ELSE 0 END) AS otherCount
+        FROM
+            assets a
+                LEFT JOIN
+            departments d ON a.dept_id = d.id
+        WHERE
+            a.is_deleted = 0
+        GROUP BY
+            d.dept_name
+    </select>
+
+    <select id="countByLocationGroup" resultType="java.util.HashMap">
+        SELECT
+            l.location_name AS locationName,
+            COUNT(a.id) AS count
+        FROM
+            assets a
+            LEFT JOIN
+            location l ON a.location_id = l.id
+        WHERE
+            a.is_deleted = 0
+        GROUP BY
+            l.location_name
+    </select>
+
+</mapper>

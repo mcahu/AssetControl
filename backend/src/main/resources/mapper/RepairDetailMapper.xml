@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.RepairDetailMapper">
+    
+    <resultMap type="RepairDetail" id="RepairDetailResult">
+        <result property="id"    column="id"    />
+        <result property="repairId"    column="repair_id"    />
+        <result property="assetsId"    column="assets_id"    />
+        <result property="pic"    column="pic"    />
+        <result property="name"    column="name"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="assetCode"    column="asset_code"    />
+        <result property="serialNumber"    column="serial_number"    />
+        <result property="model"    column="model"    />
+        <result property="locationId"    column="location_id"    />
+        <result property="warehousId"    column="warehous_id"    />
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <sql id="selectRepairDetailVo">
+        select r.id,
+               r.repair_id,
+               r.assets_id,
+               r.pic,
+               r.name,
+               r.category_id,
+               r.asset_code,
+               r.serial_number,
+               r.model,
+               r.location_id,
+               r.warehous_id,
+               a.status
+        from repair_detail r
+                 left join assets a on r.assets_id = a.id
+    </sql>
+
+    <select id="selectRepairDetailList" parameterType="RepairDetail" resultMap="RepairDetailResult">
+        <include refid="selectRepairDetailVo"/>
+        <where>  
+            <if test="repairId != null "> and repair_id = #{repairId}</if>
+            <if test="assetsId != null "> and assets_id = #{assetsId}</if>
+            <if test="pic != null  and pic != ''"> and pic = #{pic}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="assetCode != null  and assetCode != ''"> and asset_code = #{assetCode}</if>
+            <if test="serialNumber != null  and serialNumber != ''"> and serial_number = #{serialNumber}</if>
+            <if test="model != null  and model != ''"> and model = #{model}</if>
+            <if test="locationId != null "> and location_id = #{locationId}</if>
+            <if test="warehousId != null "> and warehous_id = #{warehousId}</if>
+        </where>
+    </select>
+    
+    <select id="selectRepairDetailById" parameterType="Long" resultMap="RepairDetailResult">
+        <include refid="selectRepairDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertRepairDetail" parameterType="RepairDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into repair_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="repairId != null">repair_id,</if>
+            <if test="assetsId != null">assets_id,</if>
+            <if test="pic != null">pic,</if>
+            <if test="name != null">name,</if>
+            <if test="categoryId != null">category_id,</if>
+            <if test="assetCode != null">asset_code,</if>
+            <if test="serialNumber != null">serial_number,</if>
+            <if test="model != null">model,</if>
+            <if test="locationId != null">location_id,</if>
+            <if test="warehousId != null">warehous_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="repairId != null">#{repairId},</if>
+            <if test="assetsId != null">#{assetsId},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="name != null">#{name},</if>
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="assetCode != null">#{assetCode},</if>
+            <if test="serialNumber != null">#{serialNumber},</if>
+            <if test="model != null">#{model},</if>
+            <if test="locationId != null">#{locationId},</if>
+            <if test="warehousId != null">#{warehousId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateRepairDetail" parameterType="RepairDetail">
+        update repair_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="repairId != null">repair_id = #{repairId},</if>
+            <if test="assetsId != null">assets_id = #{assetsId},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="assetCode != null">asset_code = #{assetCode},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="locationId != null">location_id = #{locationId},</if>
+            <if test="warehousId != null">warehous_id = #{warehousId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteRepairDetailById" parameterType="Long">
+        delete from repair_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteRepairDetailByIds" parameterType="String">
+        delete from repair_detail where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="insertRepairBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO repair_detail
+
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="collection[0].repairId != null">repair_id,</if>
+            <if test="collection[0].assetsId != null">assets_id,</if>
+            <if test="collection[0].pic != null">pic,</if>
+            <if test="collection[0].name != null">name,</if>
+            <if test="collection[0].categoryId != null">category_id,</if>
+            <if test="collection[0].assetCode != null">asset_code,</if>
+            <if test="collection[0].serialNumber != null">serial_number,</if>
+            <if test="collection[0].model != null">model,</if>
+            <if test="collection[0].locationId != null">location_id,</if>
+            <if test="collection[0].warehousId != null">warehous_id,</if>
+        </trim>
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="item.repairId != null">#{item.repairId},</if>
+                <if test="item.assetsId != null">#{item.assetsId},</if>
+                <if test="item.pic != null">#{item.pic},</if>
+                <if test="item.name != null">#{item.name},</if>
+                <if test="item.categoryId != null">#{item.categoryId},</if>
+                <if test="item.assetCode != null">#{item.assetCode},</if>
+                <if test="item.serialNumber != null">#{item.serialNumber},</if>
+                <if test="item.model != null">#{item.model},</if>
+                <if test="item.locationId != null">#{item.locationId},</if>
+                <if test="item.warehousId != null">#{item.warehousId},</if>
+            </trim>
+        </foreach>
+    </insert>
+</mapper>

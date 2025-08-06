@@ -1,0 +1,37 @@
+<view class="container">
+  <!-- 顶部信息 -->
+  <view class="header">
+    <text class="title">{{baseList.title}}</text>
+    <van-cell title="申请类型" value="{{baseList.approveType}}" title-width="150rpx"  label-align="left"/>
+    <van-cell title="审批状态" title-width="150rpx"  label-align="left">      
+      <van-tag color="#00b9b8" size="medium" wx:if="{{baseList.approveStatus==1}}">审批中</van-tag>
+      <van-tag color="#00b9b8" size="medium" wx:if="{{baseList.approveStatus==2}}">已通过</van-tag>
+      <van-tag color="#00b9b8" size="medium" wx:if="{{baseList.approveStatus==3}}">已撤回</van-tag>
+      <van-tag color="#00b9b8" size="medium" wx:if="{{baseList.approveStatus==-1}}">已驳回</van-tag>
+    </van-cell>
+  </view>
+  <view class="detail-section">
+    <!-- 基本信息 -->
+    <van-cell-group title="" >
+      <van-cell 
+        wx:for="{{baseList.items}}" 
+        wx:key="index" title="{{item.label}}" 
+        value="{{item.value}}" 
+        title-width="250rpx" 
+        value-align="left" />    
+    </van-cell-group>
+      <!-- 明细 -->
+    <van-cell-group wx:for="{{dataList}}" wx:for-item="one" wx:key="index" >
+      <van-cell wx:for="{{one}}" 
+        title="{{item.label}}"
+        value="{{item.value}}" 
+        title-width="250rpx" 
+        wx:key="index" 
+        value-align="left" />   
+    </van-cell-group>
+
+    
+  </view>
+
+  
+</view>

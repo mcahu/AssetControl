@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="26px" height="26px" viewBox="0 0 26 26" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>首页icon</title>
+    <g id="首页" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="切图" transform="translate(-32.000000, -80.000000)">
+            <g id="首页icon" transform="translate(32.000000, 80.000000)">
+                <polygon id="路径" points="0 0 26 0 26 26 0 26"></polygon>
+                <path d="M21,21.0329981 C21,21.5670585 20.5522847,22 20,22 L6,22 C5.44771525,22 5,21.5670585 5,21.0329981 L5,12.3299805 L2,12.3299805 L12.327,3.25176623 C12.7085185,2.91607792 13.2914815,2.91607792 13.673,3.25176623 L24,12.3299805 L21,12.3299805 L21,21.0329981 Z" id="形状" fill="#787879" fill-rule="nonzero"></path>
+                <path d="M11,16 L15,16 C15.5522847,16 16,16.4477153 16,17 L16,22 L16,22 L10,22 L10,17 C10,16.4477153 10.4477153,16 11,16 Z" id="矩形" stroke="#F2F2F3" fill="#C1C1C2"></path>
+            </g>
+        </g>
+    </g>
+</svg>

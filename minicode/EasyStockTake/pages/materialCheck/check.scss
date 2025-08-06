@@ -1,0 +1,93 @@
+/* pages/chart/chart.wxss */
+page{
+  background: #ffffff;
+}
+
+
+/* 主容器样式 */
+.material-check-container {
+  width: 100%;
+  padding: 20rpx;
+  box-sizing: border-box;
+  
+
+}
+
+/* 顶部信息区域样式 */
+.header-info {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #eeeeee;
+}
+
+/* 标题区域样式 */
+.header-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+/* 标题文本样式 */
+.title-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+/* 状态标签样式 */
+.status-text {
+  background-color: #00b9b8;
+  color: #ffffff;
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 100rpx;
+}
+
+/* 信息行样式 */
+.info-row {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+
+/* 标签样式 */
+.label {
+  width: 160rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+/* 值样式 */
+.value {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333333;
+}
+
+/* 查看详情按钮样式 */
+.detail-button {
+  font-size: 28rpx;
+  color: #00b9b8;
+  text-align: right;
+  margin-top: 10rpx;
+}
+
+
+
+.asset-box.img-box {
+  height: 180rpx;
+  // 资产图片
+  .asset-image {
+    width: 150rpx; /* 稍微放大图片 */
+    height: 150rpx;
+    margin-bottom: 20rpx;
+    border-radius: 16rpx; /* 更圆润的边角 */
+    object-fit: cover; /* 确保图片比例不失真 */
+  }
+}
+//资产明细  -------- 新增的样式结束  --------

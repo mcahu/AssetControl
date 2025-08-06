@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.systop.asset.mapper.MaterialRepositoryMapper">
+    
+    <resultMap type="MaterialRepository" id="MaterialRepositoryResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="remark"    column="remark"    />
+        <result property="location"    column="location"    />
+        <result property="manager"    column="manager"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMaterialRepositoryVo">
+        select id, name, remark, location, manager, create_time, update_time from warehouse_information
+    </sql>
+
+    <select id="selectMaterialRepositoryList" parameterType="MaterialRepository" resultMap="MaterialRepositoryResult">
+        <include refid="selectMaterialRepositoryVo"/>
+        <where>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectMaterialRepositoryById" parameterType="Long" resultMap="MaterialRepositoryResult">
+        <include refid="selectMaterialRepositoryVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMaterialRepository" parameterType="MaterialRepository" useGeneratedKeys="true" keyProperty="id">
+        insert into warehouse_information
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMaterialRepository" parameterType="MaterialRepository">
+        update warehouse_information
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMaterialRepositoryById" parameterType="Long">
+        delete from warehouse_information where id = #{id}
+    </delete>
+
+    <delete id="deleteMaterialRepositoryByIds" parameterType="String">
+        delete from warehouse_information where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
